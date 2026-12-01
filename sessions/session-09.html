@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>معناشناسی، وردنت و بردارهای کلمات — جلسه ۰۹ · پردازش زبان‌های طبیعی</title>
+<meta name="description" content="مرور آزمونک NER و معیارهای ارزیابی سطح موجودیت، ورود به معناشناسی واژگانی و ترکیبی، مثلث معنا، وردنت و فارس‌نت، معناشناسی توزیعی و بازنمایی‌های برداری واژگان از وان‌هات تا PPMI و ش">
+<meta name="theme-color" content="#1d4ed8">
+<script>(function(){try{var t=localStorage.getItem("nlp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="icon" href="../assets/img/sbu-logo-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+<div class="read-progress" data-read-progress aria-hidden="true"><span></span></div>
+
+<header class="session-topbar">
+  <div class="container inner">
+    <span class="brand-logo brand-logo--sm" aria-hidden="true"><img src="../assets/img/sbu-logo.svg" alt=""></span>
+    <a class="back" href="../notes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg><span>یادداشت‌ها</span></a>
+    <div class="bar-title"><span class="mono">S۰۹</span>معناشناسی، وردنت و بردارهای کلمات</div>
+    <div class="actions">
+      <button class="icon-btn" type="button" data-print aria-label="چاپ صفحه" title="چاپ صفحه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="تغییر پوسته" title="تغییر پوسته"><svg data-icon-moon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg><svg data-icon-sun viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="container">
+  <div class="session-layout">
+    <article class="session-main">
+      <header class="session-hero">
+        <nav class="breadcrumb" aria-label="مسیر">
+          <a href="../index.html">خانه</a><span class="sep">/</span>
+          <a href="../notes.html">یادداشت جلسات</a><span class="sep">/</span>
+          <span>جلسه ۰۹</span>
+        </nav>
+        <div class="session-kicker">
+          <span class="badge badge--live">جلسه ۰۹</span>
+          <span class="tag tag--brand">پردازش زبان‌های طبیعی</span>
+        </div>
+        <h1>معناشناسی، وردنت و بردارهای کلمات</h1>
+        <div class="h1-en" dir="ltr">Semantics, WordNet &amp; Word Vectors</div>
+        <div class="session-summary"><strong>خلاصه: </strong>مرور آزمونک NER و معیارهای ارزیابی سطح موجودیت، ورود به معناشناسی واژگانی و ترکیبی، مثلث معنا، وردنت و فارس‌نت، معناشناسی توزیعی و بازنمایی‌های برداری واژگان از وان‌هات تا PPMI و شباهت کسینوسی.</div>
+        <div class="session-meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>دکتر مهرنوش شمس‌فرد</span></span></div>
+      </header>
+
+      <details class="toc-mobile"><summary>فهرست مطالب</summary><ol><li><a href="#۱-مرور-آزمونک-جلسه-هشتم-quiz-review-ner-evaluation">۱. مرور آزمونک جلسهٔ هشتم</a></li>
+<li class="toc-sub"><a href="#۱-۱-سیاست-های-برچسب-زنی-موجودیت-های-نامدار">۱.۱. سیاست‌های برچسب‌زنی موجودیت‌های نامدار</a></li>
+<li class="toc-sub"><a href="#۱-۲-سطوح-ارزیابی-ner">۱.۲. سطوح ارزیابی NER</a></li>
+<li class="toc-sub"><a href="#۱-۳-مقایسه-معیارها-در-وظایف-مختلف">۱.۳. مقایسهٔ معیارها در وظایف مختلف</a></li>
+<li><a href="#۲-مقدمه-ای-بر-معناشناسی-introduction-to-semantics">۲. مقدمه‌ای بر معناشناسی</a></li>
+<li class="toc-sub"><a href="#۲-۱-شاخه-های-اصلی-معناشناسی">۲.۱. شاخه‌های اصلی معناشناسی</a></li>
+<li><a href="#۳-مثلث-معنا-و-آنتولوژی-ذهنی-semantic-triangle-mental-ontology">۳. مثلث معنا و آنتولوژی ذهنی</a></li>
+<li class="toc-sub"><a href="#۳-۱-ارکان-سه-گانه-مثلث-معنا">۳.۱. ارکان سه‌گانهٔ مثلث معنا</a></li>
+<li class="toc-sub"><a href="#۳-۲-نگاشت-های-چند-به-چند">۳.۲. نگاشت‌های چند به چند</a></li>
+<li class="toc-sub"><a href="#۳-۳-آنتولوژی-ذهنی-و-سوءتفاهم">۳.۳. آنتولوژی ذهنی و سوءتفاهم</a></li>
+<li><a href="#۴-پایگاه-های-دانش-واژگانی-وردنت-و-فارس-نت-lexical-knowledge-bases">۴. پایگاه‌های دانش واژگانی: وردنت و فارس‌نت</a></li>
+<li class="toc-sub"><a href="#۴-۱-تاریخچه-و-انگیزه-وردنت">۴.۱. تاریخچه و انگیزهٔ وردنت</a></li>
+<li class="toc-sub"><a href="#۴-۲-پروژه-فارس-نت-و-چالش-های-توسعه-آن">۴.۲. پروژهٔ فارس‌نت و چالش‌های توسعهٔ آن</a></li>
+<li class="toc-sub"><a href="#۴-۳-ساختار-وردنت-تفکیک-صورت-واژه-از-سنس">۴.۳. ساختار وردنت: تفکیک صورت واژه از سنس</a></li>
+<li class="toc-sub"><a href="#۴-۴-روابط-واژگانی-و-معنایی-اصلی">۴.۴. روابط واژگانی و معنایی اصلی</a></li>
+<li><a href="#۵-معناشناسی-توزیعی-distributional-semantics">۵. معناشناسی توزیعی</a></li>
+<li class="toc-sub"><a href="#۵-۱-اصل-بنیادی-معناشناسی-توزیعی">۵.۱. اصل بنیادی معناشناسی توزیعی</a></li>
+<li class="toc-sub"><a href="#۵-۲-سناریوی-واژه-ناآشنای-شفن">۵.۲. سناریوی واژهٔ ناآشنای «شفن»</a></li>
+<li><a href="#۶-بازنمایی-های-برداری-واژگان-word-vector-representations">۶. بازنمایی‌های برداری واژگان</a></li>
+<li class="toc-sub"><a href="#۶-۱-روش-های-اولیه-و-محدودیت-های-آن-ها">۶.۱. روش‌های اولیه و محدودیت‌های آن‌ها</a></li>
+<li class="toc-sub"><a href="#۶-۲-ماتریس-های-هم-آیی">۶.۲. ماتریس‌های هم‌آیی</a></li>
+<li class="toc-sub"><a href="#۶-۳-شاخص-ppmi">۶.۳. شاخص PPMI</a></li>
+<li class="toc-sub"><a href="#۶-۴-بردارهای-تنک-در-برابر-بردارهای-متراکم">۶.۴. بردارهای تنک در برابر بردارهای متراکم</a></li>
+<li><a href="#۷-پرسش-و-پاسخ-های-کلاس-class-q-a">۷. پرسش و پاسخ‌های کلاس</a></li>
+<li><a href="#۸-واژه-نامه-glossary">۸. واژه‌نامه</a></li>
+<li><a href="#۹-آزمونک-جلسه-نهم-session-9-quiz">۹. آزمونک جلسهٔ نهم</a></li>
+<li class="toc-sub"><a href="#سؤال-۱">سؤال ۱</a></li>
+<li class="toc-sub"><a href="#سؤال-۲">سؤال ۲</a></li>
+<li class="toc-sub"><a href="#سؤال-۳">سؤال ۳</a></li></ol></details>
+
+      <div class="prose">
+<h2 id="۱-مرور-آزمونک-جلسه-هشتم-quiz-review-ner-evaluation" dir="auto">۱. مرور آزمونک جلسهٔ هشتم<span class="h-en" dir="ltr">Quiz Review: NER &amp; Evaluation</span></h2>
+<p dir="rtl" lang="fa">در بخش نخست جلسه، پاسخ‌های آزمونک جلسهٔ هشتم بررسی شد. تمرکز این بخش بر سیاست‌های برچسب‌زنی (Policy Decisions) و نحوهٔ محاسبهٔ معیارهای ارزیابی در وظایف مختلف پردازش زبان است.</p>
+<p dir="rtl" lang="fa">جملهٔ آزمونک:</p>
+<blockquote><p dir="rtl" lang="fa">نماینده سازمان ملل متحد در سفر به تهران با دکتر احمدی رئیس کمیته المپیک ایران ملاقات کرد و از نقطه‌نظرات تهران در مورد تحرکات ارمنستان مطلع شد.</p></blockquote>
+<h3 id="۱-۱-سیاست-های-برچسب-زنی-موجودیت-های-نامدار" dir="rtl" lang="fa">۱.۱. سیاست‌های برچسب‌زنی موجودیت‌های نامدار</h3>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>القاب و عناوین شغلی (Titles &amp; Roles):</strong> واژه‌هایی مانند «نماینده»، «دکتر» یا «رئیس» عنوان شغلی‌اند. در اکثر سیاست‌های استاندارد NER (مانند CoNLL و ACE) القاب به‌خودی‌خود موجودیت نامدار محسوب نمی‌شوند و برچسب O (Outside) می‌گیرند، مگر آنکه سیاست ویژهٔ سیستم (Nested NER Policy) صریحاً برچسب‌زنی القاب را شامل شود.</li><li dir="rtl" lang="fa"><strong>مرزهای موجودیت (Entity Boundaries):</strong> در «سازمان ملل متحد» هر سه واژه بخشی از نام یک سازمان واحدند (B-ORG، I-ORG، I-ORG). اگر سیستم «متحد» را جا بیندازد و فقط «سازمان ملل» را برچسب بزند، خطای مرزی (Boundary Error) رخ داده است.</li><li dir="rtl" lang="fa"><strong>ابهام بافتاری مکان در برابر موجودیت سیاسی-جغرافیایی (LOC vs. GPE):</strong><ul dir="auto"><li dir="rtl" lang="fa">در «در سفر به تهران»، «تهران» مقصد جغرافیایی یک سفر است و برچسب B-LOC (Location) می‌گیرد.</li><li dir="rtl" lang="fa">در «از نقطه‌نظرات تهران»، «تهران» اشارهٔ مجازی به حکومت و دولت مستقر در پایتخت دارد؛ بنابراین ویژگی جغرافیایی-سیاسی داشته و برچسب B-GPE (Geo-Political Entity) می‌گیرد.</li></ul></li></ul>
+<div class="callout callout--important"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.8 19.2A1.2 1.2 0 0 0 3.9 21h16.2a1.2 1.2 0 0 0 1.1-1.8L12 3Z"/><path d="M12 9v5"/><circle cx="12" cy="17.4" r=".8" fill="currentColor" stroke="none"/></svg></span><span>چرا برچسب O در ارزیابی شمرده نمی‌شود؟</span><span class="co-label">Important</span></div><div class="callout-body"><p dir="rtl" lang="fa">در متن‌های معمولی اکثریت مطلق کلمات غیرموجودیت (O) هستند. اگر توکن‌های O در محاسبهٔ Precision و Recall شمرده شوند، حتی سیستمی که هیچ موجودیتی را تشخیص نداده و به همهٔ کلمات O می‌زند، دقتی بالای ۹۰٪ به دست می‌آورد. به همین دلیل توکن‌های O از ارزیابی حذف می‌شوند و محاسبه فقط روی کلاس‌های موجودیتی غیر O انجام می‌شود.</p></div></div>
+<h3 id="۱-۲-سطوح-ارزیابی-ner" dir="rtl" lang="fa">۱.۲. سطوح ارزیابی NER</h3>
+<ol dir="auto"><li dir="rtl" lang="fa"><strong>ارزیابی سطح موجودیت (Entity-Level / CoNLL Exact Match):</strong> هر موجودیت نامدار یک واحد کامل شمرده می‌شود. اگر سیستم بخشی از مرز را نادرست تشخیص دهد یا نوع برچسب را اشتباه بزند، کل موجودیت نادرست شمرده می‌شود. این روش سخت‌گیرانه‌تر است اما با هدف نهایی سیستم‌های استخراج اطلاعات سازگارتر است.</li><li dir="rtl" lang="fa"><strong>ارزیابی سطح توکن (Token-Level Evaluation):</strong> تک‌تک کلمات به‌صورت مستقل ارزیابی می‌شوند.</li><li dir="rtl" lang="fa"><strong>حذف برچسب‌های O:</strong> همان‌گونه که در کادر بالا آمد، ارزیابی دقیق NER فقط روی توکن‌ها و موجودیت‌های غیر O انجام می‌شود.</li></ol>
+<h3 id="۱-۳-مقایسه-معیارها-در-وظایف-مختلف" dir="rtl" lang="fa">۱.۳. مقایسهٔ معیارها در وظایف مختلف</h3>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">نوع مسئله</th><th dir="rtl" lang="fa">پوشش ورودی</th><th dir="rtl" lang="fa">ویژگی معیارها</th><th dir="rtl" lang="fa">علت</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">برچسب‌زنی ادوات سخن (POS Tagging)</td><td dir="rtl" lang="fa">۱۰۰٪ توکن‌های جمله برچسب می‌خورند</td><td dir="ltr" lang="en"><span class="math"><span class="m-text">Precision</span> = <span class="m-text">Recall</span> = <span class="m-text">Accuracy</span></span></td><td dir="rtl" lang="fa">تعداد پیش‌بینی‌های سیستم با تعداد موارد واقعی برابر است؛ مخرج هر دو کسر یکسان است</td></tr><tr><td dir="auto">بازیابی اطلاعات (Information Retrieval)</td><td dir="rtl" lang="fa">سیستم تعداد متغیری سند بازیابی می‌کند</td><td dir="ltr" lang="en"><span class="math"><span class="m-text">Precision</span> ≠ <span class="m-text">Recall</span></span></td><td dir="rtl" lang="fa">مخرج Precision (اسناد بازیابی‌شده) با مخرج Recall (اسناد مرتبط کل) متفاوت است</td></tr><tr><td dir="rtl" lang="fa">شناسایی موجودیت نامدار (NER)</td><td dir="rtl" lang="fa">فقط بخش‌هایی از متن برچسب غیر O می‌گیرند</td><td dir="auto"><span class="math"><span class="m-text">Precision</span> ≠ <span class="m-text">Recall</span></span> (در ارزیابی غیر O)</td><td dir="rtl" lang="fa">مخرج Precision (موجودیت‌های استخراج‌شده) با مخرج Recall (موجودیت‌های واقعی متن) یکسان نیست</td></tr></tbody></table></div>
+<h2 id="۲-مقدمه-ای-بر-معناشناسی-introduction-to-semantics" dir="auto">۲. مقدمه‌ای بر معناشناسی<span class="h-en" dir="ltr">Introduction to Semantics</span></h2>
+<p dir="rtl" lang="fa">پس از پیش‌پردازش، توکن‌سازی، ریشه‌یابی و نحو (Syntax / POS Tagging)، نوبت به لایهٔ معناشناسی (Semantics) می‌رسد. معناشناسی به مطالعهٔ معنی در زبان می‌پردازد و به دو شاخهٔ اصلی تقسیم می‌شود.</p>
+<h3 id="۲-۱-شاخه-های-اصلی-معناشناسی" dir="rtl" lang="fa">۲.۱. شاخه‌های اصلی معناشناسی</h3>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>معناشناسی واژگانی (Lexical Semantics):</strong> مطالعهٔ معنی کلمات به‌صورت منفرد و روابط معنایی میان آن‌ها (مانند مترادفی، متضادی و شمول معنایی).</li><li dir="rtl" lang="fa"><strong>معناشناسی ترکیبی (Compositional Semantics):</strong> مطالعهٔ نحوهٔ ترکیب معانی کلمات بر اساس ساختار نحوی برای ساخت معنی جمله‌ها و عبارت‌های بزرگ‌تر.</li></ul>
+<h2 id="۳-مثلث-معنا-و-آنتولوژی-ذهنی-semantic-triangle-mental-ontology" dir="auto">۳. مثلث معنا و آنتولوژی ذهنی<span class="h-en" dir="ltr">Semantic Triangle &amp; Mental Ontology</span></h2>
+<p dir="rtl" lang="fa">یکی از چارچوب‌های بنیادی زبان‌شناسی شناختی برای تبیین مفهوم معنی، مثلث معنا (Semantic Triangle / Ogden-Richards Triangle) است. این مدل روابط میان جهان خارج، ذهن انسان و نشانه‌های زبانی را مدل می‌کند.</p>
+<h3 id="۳-۱-ارکان-سه-گانه-مثلث-معنا" dir="rtl" lang="fa">۳.۱. ارکان سه‌گانهٔ مثلث معنا</h3>
+<ol dir="auto"><li dir="rtl" lang="fa"><strong>نماد (Symbol / Word Form):</strong> صورت بیرونی زبانی که می‌تواند گفتاری، نوشتاری یا تصویری باشد (مانند واژهٔ نوشتاری «ماژیک»).</li><li dir="rtl" lang="fa"><strong>مفهوم یا ذهنیت (Concept / Thought):</strong> بازنمایی انتزاعی و شبکهٔ مفاهیمی که با شنیدن یا دیدن نماد در مغز فعال می‌شود.</li><li dir="rtl" lang="fa"><strong>مصداق (Referent):</strong> شیء یا پدیدهٔ واقعی در جهان خارج (مانند جسم فیزیکی ماژیک روی میز).</li></ol>
+<figure class="diagram" dir="ltr"><svg viewBox="0 0 360 232" fill="none" aria-hidden="true">  <defs>    <marker id="arr-tri" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">      <path d="M0 0 8 4 0 8z" fill="context-stroke"/>    </marker>  </defs>  <g fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3">    <rect x="120" y="16" width="120" height="46" rx="10"/>    <rect x="8" y="158" width="120" height="46" rx="10"/>    <rect x="232" y="158" width="120" height="46" rx="10"/>  </g>  <g font-family="Vazirmatn, sans-serif" text-anchor="middle" fill="currentColor">    <text x="180" y="37" font-size="11.5">مفهوم / ذهنیت</text>    <text x="180" y="52" font-size="9.5" opacity=".65">Concept / Thought</text>    <text x="68" y="179" font-size="11.5">نماد</text>    <text x="68" y="194" font-size="9.5" opacity=".65">Symbol / Word Form</text>    <text x="292" y="179" font-size="11.5">مصداق</text>    <text x="292" y="194" font-size="9.5" opacity=".65">Referent</text>  </g>  <g stroke="currentColor" stroke-opacity=".6" stroke-width="1.3" marker-end="url(#arr-tri)">    <line x1="68" y1="156" x2="146" y2="66"/>    <line x1="292" y1="156" x2="214" y2="66"/>  </g>  <g stroke="currentColor" stroke-opacity=".4" stroke-width="1.2" stroke-dasharray="5 5" marker-start="url(#arr-tri)" marker-end="url(#arr-tri)">    <line x1="130" y1="181" x2="230" y2="181"/>  </g>  <text x="180" y="171" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".65" font-family="Vazirmatn, sans-serif">رابطهٔ مستقیم (خط‌چین)</text>  <text x="180" y="226" text-anchor="middle" font-size="10" fill="currentColor" opacity=".65" font-family="Vazirmatn, sans-serif">ارتباط نماد و مصداق واسطه‌ای است؛ از طریق مفهوم ذهنی برقرار می‌شود.</text></svg></figure>
+<h3 id="۳-۲-نگاشت-های-چند-به-چند" dir="rtl" lang="fa">۳.۲. نگاشت‌های چند به چند</h3>
+<p dir="rtl" lang="fa">روابط میان ارکان مثلث معنا یک‌به‌یک نیستند، بلکه نگاشت‌های چند به چند (N-to-N) هستند:</p>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>نگاشت نماد به مفهوم (Symbol to Concept):</strong><ul dir="auto"><li dir="rtl" lang="fa">یک نماد <span class="math">→</span> چند مفهوم (۱ به N): پدیدهٔ چندمعنایی (Polysemy) و هم‌نویسی (Homonymy). برای نمونه، واژهٔ «شیر» در فارسی به سه مفهوم مجزای خوراکی، حیوان جنگلی و ابزار تنظیم جریان آب اشاره دارد.</li><li dir="rtl" lang="fa">چند نماد <span class="math">→</span> یک مفهوم (N به ۱): پدیدهٔ مترادفی (Synonymy). «شادی» و «خوشحالی» به یک مفهوم انتزاعی واحد در ذهن اشاره دارند.</li></ul></li><li dir="rtl" lang="fa"><strong>نگاشت مفهوم به مصداق (Concept to Referent):</strong> گاهی یک مصداق واحد در جهان خارج (مانند سیارهٔ ناهید / Venus) می‌تواند دو مفهوم ذهنی مجزا ایجاد کند: «ستارهٔ صبحگاهی» (Morning Star) و «ستارهٔ شامگاهی» (Evening Star).</li></ul>
+<h3 id="۳-۳-آنتولوژی-ذهنی-و-سوءتفاهم" dir="rtl" lang="fa">۳.۳. آنتولوژی ذهنی و سوءتفاهم</h3>
+<p dir="rtl" lang="fa">مفهوم ذهنی هر فرد از یک واژه در شبکه‌ای گرافی از مفاهیم مجاور قرار دارد که به آن آنتولوژی ذهنی (Mental Ontology) می‌گویند. زمانی که دو فرد گفتگو می‌کنند، اگر نماد تبادل‌شده بخش‌هایی از آنتولوژی ذهنی را فعال کند که میان دو فرد هم‌پوشانی (Overlap) ندارد، سوءتفاهم زبان‌شناختی رخ می‌دهد.</p>
+<h2 id="۴-پایگاه-های-دانش-واژگانی-وردنت-و-فارس-نت-lexical-knowledge-bases" dir="rtl" lang="fa">۴. پایگاه‌های دانش واژگانی: وردنت و فارس‌نت<span class="h-en" dir="ltr">Lexical Knowledge Bases</span></h2>
+<p dir="rtl" lang="fa">برای اینکه رایانه بتواند روابط معنایی را درک کند، به پایگاه‌های دانش واژگانی ساخت‌یافته نیاز دارد.</p>
+<h3 id="۴-۱-تاریخچه-و-انگیزه-وردنت" dir="rtl" lang="fa">۴.۱. تاریخچه و انگیزهٔ وردنت</h3>
+<p dir="rtl" lang="fa">در دههٔ ۱۹۸۰ میلادی، آزمایشگاه علوم شناختی دانشگاه پرینستون به سرپرستی جورج میلر (George Miller) پروژهٔ WordNet را آغاز کرد. انگیزهٔ اولیهٔ پروژه، مطالعهٔ بیماران مبتلا به اختلالات زبان‌پریشی (Aphasia) و واژه‌یابی بود: اینکه چرا وقتی بیمار می‌خواهد واژه‌ای را به زبان آورد، واژهٔ دیگری که رابطهٔ معنایی با آن دارد در ذهنش تداعی می‌شود. این مطالعات نشان داد که واژگان در ذهن انسان به‌صورت یک شبکهٔ گرافی سازمان‌دهی شده‌اند.</p>
+<h3 id="۴-۲-پروژه-فارس-نت-و-چالش-های-توسعه-آن" dir="rtl" lang="fa">۴.۲. پروژهٔ فارس‌نت و چالش‌های توسعهٔ آن</h3>
+<p dir="rtl" lang="fa">در آزمایشگاه پردازش زبان طبیعی دانشگاه شهید بهشتی، پایگاه دانش واژگانی فارس‌نت (FarsNet) به‌عنوان وردنت زبان فارسی طراحی و تدوین شد:</p>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>نسخه‌های فارس‌نت:</strong> فارس‌نت ۱ (حدود سال ۱۳۹۰)، فارس‌نت ۲ و فارس‌نت ۳ (حدود سال ۱۳۹۶)؛ توسعهٔ کامل آن بیش از ۶ سال زمان برد.</li><li dir="rtl" lang="fa"><strong>چالش‌های سابجکتیو و گویشی:</strong> در تدوین دستی فارس‌نت، چالش‌های فراوانی با تنوع گویشی اعضای تیم وجود داشت؛ برای نمونه اختلاف نظر بر سر ثبت «عدس‌پلو» یا «پلوعدس»، واژگان منطقه‌ای مانند «گوجه سبز»، و تفاوت‌های تلفظی و واژگانی مانند «بالشت» و «متکا».</li><li dir="rtl" lang="fa"><strong>آزمایش محاسباتی ماتریس شباهت:</strong> برای محاسبهٔ ماتریس شباهت معنایی پایه‌ای بین تمام ۱۰٬۰۰۰ واژهٔ اولیهٔ فارس‌نت (۱۰٬۰۰۰ <span class="math">×</span> ۱۰٬۰۰۰)، یک رایانهٔ آزمایشگاه به مدت یک سال کامل به‌طور پیوسته روشن ماند تا محاسبات گرافی مسیرها کامل شود.</li></ul>
+<h3 id="۴-۳-ساختار-وردنت-تفکیک-صورت-واژه-از-سنس" dir="rtl" lang="fa">۴.۳. ساختار وردنت: تفکیک صورت واژه از سنس</h3>
+<p dir="rtl" lang="fa">در وردنت میان صورت کلمه (Word Form / Lemma) و معنی آن (Sense) تفکیک قائل می‌شوند. برای نمونه واژهٔ «شانه» سنس‌های متنوعی دارد:</p>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">صورت واژه</th><th dir="rtl" lang="fa">سنس</th><th dir="rtl" lang="fa">توضیح</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">شانه</td><td dir="rtl" lang="fa">شانهٔ سر</td><td dir="rtl" lang="fa">ابزار مرتب‌سازی مو</td></tr><tr><td dir="rtl" lang="fa">شانه</td><td dir="rtl" lang="fa">شانهٔ تخم‌مرغ</td><td dir="rtl" lang="fa">ظرف نگهداری</td></tr><tr><td dir="rtl" lang="fa">شانه</td><td dir="rtl" lang="fa">شانهٔ جاده</td><td dir="rtl" lang="fa">حاشیهٔ راه</td></tr><tr><td dir="rtl" lang="fa">شانه</td><td dir="rtl" lang="fa">شانهٔ بدن</td><td dir="rtl" lang="fa">کتف</td></tr><tr><td dir="rtl" lang="fa">شانه</td><td dir="rtl" lang="fa">شانهٔ قشای اسب</td><td dir="rtl" lang="fa">کاربرد در توصیف اسب</td></tr></tbody></table></div>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>سنس (Sense):</strong> بار معنایی خاص یک واژه در یک بافت مشخص.</li><li dir="rtl" lang="fa"><strong>سین‌ست (Synset / Synonym Set):</strong> مجموعهٔ تمام صورت‌های واژگانی که در یک سنس خاص کاملاً با یکدیگر مترادف‌اند (مانند سین‌ست {شانه، کتف}). سین‌ست‌ها گره‌های (Nodes) گراف وردنت‌اند و تمام روابط معنایی میان سین‌ست‌ها برقرار می‌شوند، نه میان صورت‌های خام کلمات.</li></ul>
+<h3 id="۴-۴-روابط-واژگانی-و-معنایی-اصلی" dir="rtl" lang="fa">۴.۴. روابط واژگانی و معنایی اصلی</h3>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">رابطه</th><th dir="rtl" lang="fa">توضیح</th><th dir="rtl" lang="fa">مثال</th></tr></thead><tbody><tr><td dir="auto">مترادفی (Synonymy)</td><td dir="rtl" lang="fa">امکان جایگزینی دو واژه در برخی بافت‌های متنی</td><td dir="rtl" lang="fa">«شادی» و «خوشحالی»</td></tr><tr><td dir="auto">شباهت معنایی (Semantic Similarity)</td><td dir="rtl" lang="fa">واژه‌هایی که مترادف نیستند اما ویژگی‌های معنایی مشترک دارند و معمولاً والدین یکسانی در سلسله‌مراتب دارند</td><td dir="rtl" lang="fa">«ماشین» و «دوچرخه»، «گاو» و «اسب»</td></tr><tr><td dir="auto">حوزهٔ معنایی (Semantic Field)</td><td dir="rtl" lang="fa">واژگانی که در یک موضوع یا محیط کاری مشترک حضور دارند</td><td dir="rtl" lang="fa">«دکتر»، «پرستار»، «تخت» و «سرم» در حوزهٔ بیمارستان</td></tr><tr><td dir="auto">فراواژگی (Hypernymy) و زیرواژگی (Hyponymy)</td><td dir="rtl" lang="fa">رابطهٔ کلاس پدر و فرزند (Is-A Relation)</td><td dir="rtl" lang="fa">«کشور» فراواژه برای «ایران»؛ «ایران» زیرواژه برای «کشور»</td></tr><tr><td dir="auto">کل‌واژگی (Holonymy) و جزواژگی (Meronymy)</td><td dir="auto">رابطهٔ کل و جزء (Part-Of / Has-A Relation)</td><td dir="rtl" lang="fa">«بدن» کل‌واژه برای «دست»؛ «دست» جزواژه برای «بدن»</td></tr><tr><td dir="auto">متضادی (Antonymy)</td><td dir="rtl" lang="fa">رابطهٔ تقابل معنایی میان دو واژه</td><td dir="rtl" lang="fa">«خوب» و «بد»</td></tr></tbody></table></div>
+<div class="callout callout--note"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span>مترادفی مطلق</span><span class="co-label">Note</span></div><div class="callout-body"><p dir="rtl" lang="fa">مترادفی مطلق (Absolute Synonymy) بسیار نادر است، زیرا تفاوت‌های کاربردشناختی (Pragmatics)، لحن، ادای احترام یا ژانر متن مانع از جایگزینی واژه‌ها در تمام بافت‌ها می‌شود؛ مانند تفاوت کاربردی «big» و «large». ارزیابی شباهت معنایی معمولاً با مجموعه‌داده‌های استاندارد مانند SimLex-999 انجام می‌شود.</p></div></div>
+<h2 id="۵-معناشناسی-توزیعی-distributional-semantics" dir="auto">۵. معناشناسی توزیعی<span class="h-en" dir="ltr">Distributional Semantics</span></h2>
+<p dir="rtl" lang="fa">ساخت دستی گراف‌های معنایی مانند وردنت بسیار پرهزینه، زمان‌بر، ایستا و وابسته به دیدگاه کارشناسان (Subjective) است. برای حل این چالش، پارادایم معناشناسی توزیعی (Distributional Semantics) مطرح می‌شود.</p>
+<h3 id="۵-۱-اصل-بنیادی-معناشناسی-توزیعی" dir="rtl" lang="fa">۵.۱. اصل بنیادی معناشناسی توزیعی</h3>
+<p dir="rtl" lang="fa">اصل بنیادی این روش بر پایهٔ جملهٔ معروف جان فرث (J.R. Firth) بنا شده است:</p>
+<blockquote><p dir="rtl" lang="fa">«کلمه را از روی کلماتی که با آن‌ها هم‌نشین می‌شود بشناس!»</p>
+<p dir="ltr" lang="en">You shall know a word by the company it keeps.</p></blockquote>
+<h3 id="۵-۲-سناریوی-واژه-ناآشنای-شفن" dir="rtl" lang="fa">۵.۲. سناریوی واژهٔ ناآشنای «شفن»</h3>
+<div class="callout callout--example"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"/></svg></span><span>شهود انسان از بافت</span><span class="co-label">Example</span></div><div class="callout-body"><p dir="rtl" lang="fa">اگر جمله‌ای مانند «شفن‌های خوشمزه‌ای روی بشقاب کشیدم و داغ داغ خوردم» را بشنوید، با اینکه واژهٔ «شفن» هرگز در مغز شما ثبت نشده است، از روی بافت متنی و کلمات هم‌آیند («خوشمزه»، «بشقاب»، «داغ»، «خوردن») بلافاصله متوجه می‌شوید که «شفن» نوعی خوراکی یا غذاست.</p></div></div>
+<p dir="rtl" lang="fa">این مکانیسم دقیقاً پایه و اساس مدل‌سازی رایانه‌ای در معناشناسی توزیعی است.</p>
+<h2 id="۶-بازنمایی-های-برداری-واژگان-word-vector-representations" dir="auto">۶. بازنمایی‌های برداری واژگان<span class="h-en" dir="ltr">Word Vector Representations</span></h2>
+<p dir="rtl" lang="fa">برای استفاده از داده‌های متنی در شبکه‌های عصبی و الگوریتم‌های یادگیری ماشین، کلمات باید به بردارهای عددی (Numeric Vectors) نگاشت شوند.</p>
+<h3 id="۶-۱-روش-های-اولیه-و-محدودیت-های-آن-ها" dir="rtl" lang="fa">۶.۱. روش‌های اولیه و محدودیت‌های آن‌ها</h3>
+<ol dir="auto"><li dir="rtl" lang="fa"><strong>بردارسازی بر پایهٔ موقعیت کاراکترها یا کدهای ASCII:</strong> تبدیل هر کلمه به برداری از اندیس‌های حروف آن.<ul dir="auto"><li dir="rtl" lang="fa">معایب: طول متغیر بردارها برای کلمات مختلف و عدم نگاشت هیچ‌گونه تشابه معنایی.</li></ul></li><li dir="rtl" lang="fa"><strong>کدگذاری وان‌هات (One-Hot Encoding):</strong> برداری به طول اندازهٔ واژگان (<span class="math">|V|</span>) که در آن اندیس کلمهٔ موردنظر ۱ و بقیهٔ خانه‌ها ۰ است.<ul dir="auto"><li dir="rtl" lang="fa"><strong>ابعاد بسیار بالا و تنکی (High Dimensionality &amp; Sparsity):</strong> بردارها بسیار طولانی و عمدتاً صفرند.</li><li dir="rtl" lang="fa"><strong>متعامد بودن (Orthogonality):</strong> ضرب داخلی هر دو بردار وان‌هات صفر است (<span class="math">v<sub>i</sub> · v<sub>j</sub> = 0</span>). در نتیجه هیچ تشابه معنایی میان «گربه» و «سگ» نسبت به «گربه» و «میز» وجود ندارد.</li></ul></li><li dir="rtl" lang="fa"><strong>مهندسی دستی ویژگی‌های معنایی (Manual Feature Engineering):</strong> تعریف دست‌ساز ابعاد معنایی (مانند [جاندار بودن، مؤنث بودن، خوراکی بودن، …]).<ul dir="auto"><li dir="rtl" lang="fa">معایب: عدم تعمیم‌پذیری به تمام مفاهیم جهان، وابستگی شدید به حوزهٔ کاربرد و هزینهٔ بسیار بالای استخراج ویژگی‌ها.</li></ul></li></ol>
+<h3 id="۶-۲-ماتریس-های-هم-آیی" dir="rtl" lang="fa">۶.۲. ماتریس‌های هم‌آیی</h3>
+<p dir="rtl" lang="fa">برای استخراج خودکار ویژگی‌های معنایی از متن، از ماتریس‌های هم‌آیی (Co-occurrence Matrices) استفاده می‌شود:</p>
+<p dir="rtl" lang="fa">۱) <strong>ماتریس واژه-سند (Word-Document Matrix):</strong> سطرها کلمات و ستون‌ها سندها هستند و مقدار هر خانه تعداد تکرار کلمه در آن سند است. اگر دو کلمه در سندهای مشابهی تکرار شده باشند، بردارهای سطری آن‌ها به هم نزدیک خواهد بود.</p>
+<p dir="rtl" lang="fa">۲) <strong>وزن‌دهی TF-IDF (Term Frequency - Inverse Document Frequency):</strong> برای جلوگیری از غلبهٔ کلمات بسیار پرتکرار و عمومی (Stop Words) به کار می‌رود:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math"><span class="m-text">TF-IDF</span>(t, d, D) = <span class="m-text">TF</span>(t, d) × <span class="m-text">IDF</span>(t, D)</span></div></div>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math"><span class="m-text">IDF</span>(t, D) = <span class="m-text">log</span> ( <span class="frac"><span class="frac-n">|D|</span><span class="frac-d">|{d ∈ D : t ∈ d}|</span></span> )</span></div></div>
+<p dir="rtl" lang="fa">کلماتی وزن بالای TF-IDF می‌گیرند که در یک سند خاص زیاد تکرار شده باشند اما در کل اسناد پیکره نادر باشند (کلمات کلیدی تخصصی).</p>
+<p dir="rtl" lang="fa">۳) <strong>ماتریس واژه-بافت (Word-Context Matrix):</strong> به‌جای شمارش حضور کلمه در کل سند، تعداد هم‌آیی کلمهٔ <span class="math">w</span> با کلمهٔ بافت <span class="math">c</span> در یک پنجرهٔ مشخص (برای نمونه <span class="math">± 5</span> کلمه یا یک جمله) شمرده می‌شود.</p>
+<h3 id="۶-۳-شاخص-ppmi" dir="rtl" lang="fa">۶.۳. شاخص PPMI</h3>
+<p dir="rtl" lang="fa">برای رفع مشکل هم‌آیی‌های تصادفی کلمات در پنجرهٔ بافت، به‌جای شمارش خام از معیار PPMI استفاده می‌شود. شاخص PMI احتمال هم‌آیی واقعی دو کلمه را با احتمال هم‌آیی تصادفی آن‌ها مقایسه می‌کند:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math"><span class="m-text">PMI</span>(w, c) = <span class="m-text">log</span><sub>2</sub> ( <span class="frac"><span class="frac-n">P(w, c)</span><span class="frac-d">P(w) P(c)</span></span> )</span></div></div>
+<p dir="rtl" lang="fa">از آنجا که PMI برای جفت‌هایی که هرگز با هم نیامده‌اند به <span class="math">-∞</span> میل می‌کند، مقادیر منفی به صفر تبدیل می‌شوند؛ نتیجه را PPMI می‌نامند:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math"><span class="m-text">PPMI</span>(w, c) = <span class="m-text">max</span>(0, <span class="m-text">PMI</span>(w, c))</span></div></div>
+<h3 id="۶-۴-بردارهای-تنک-در-برابر-بردارهای-متراکم" dir="rtl" lang="fa">۶.۴. بردارهای تنک در برابر بردارهای متراکم</h3>
+<p dir="rtl" lang="fa">بردارهای حاصل از ماتریس‌های هم‌آیی یا PPMI، بردارهای تنک و بلند (Sparse Long Vectors) هستند (طول بردار برابر اندازهٔ واژگان <span class="math">|V|</span> است). برای کارایی بالادستی در شبکه‌های عصبی، این بردارها باید به بردارهای متراکم و کم‌بعد (Dense Low-Dimensional Embeddings) با ابعادی مانند ۱۰۰ تا ۳۰۰ تبدیل شوند.</p>
+<p dir="rtl" lang="fa">در فضای برداری، شباهت معنایی میان دو بردار <span class="math">u</span> و <span class="math">v</span> با شباهت کسینوسی (Cosine Similarity) محاسبه می‌شود:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math"><span class="m-text">Cosine Similarity</span>(u, v) = <span class="frac"><span class="frac-n">u · v</span><span class="frac-d">||u|| <span class="m-thsp"></span> ||v||</span></span> = <span class="frac"><span class="frac-n"><span class="m-op">∑</span><sub>i=1</sub><sup>d</sup> u<sub>i</sub> v<sub>i</sub></span><span class="frac-d"><span class="sqrt">√<span class="sqrt-arg"><span class="m-op">∑</span><sub>i=1</sub><sup>d</sup> u<sub>i</sub><sup>2</sup></span></span> <span class="sqrt">√<span class="sqrt-arg"><span class="m-op">∑</span><sub>i=1</sub><sup>d</sup> v<sub>i</sub><sup>2</sup></span></span></span></span></span></div></div>
+<div class="callout callout--note"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span>فضاهای غیراقلیدسی</span><span class="co-label">Note</span></div><div class="callout-body"><p dir="rtl" lang="fa">بردارها معمولاً در فضاهای اقلیدسی (Euclidean Spaces) نگاشت می‌شوند، اما در برخی پژوهش‌های پیشرفتهٔ آزمایشگاه، نگاشت در فضاهای غیراقلیدسی یا ابربُلی (Non-Euclidean / Hyperbolic Spaces) نشان داده که می‌تواند ساختارهای سلسله‌مراتب معنایی را با دقت بسیار بالاتری بازنمایی کند.</p></div></div>
+<h2 id="۷-پرسش-و-پاسخ-های-کلاس-class-q-a" dir="rtl" lang="fa">۷. پرسش و پاسخ‌های کلاس<span class="h-en" dir="ltr">Class Q&amp;A</span></h2>
+<div class="qa-list">
+<details class="qa"><summary><span>در سؤال اول آزمونک NER، چرا عنوان «نماینده» را به‌عنوان موجودیت نامدار (Person) برچسب نزدیم؟</span></summary><div class="qa-a" dir="rtl" lang="fa">«نماینده» یک عنوان شغلی عمومی (Job Position) است و اسم خاص شخص نیست. در سیستم‌های NER متداول فقط اسامی خاص اشخاص تگ PER می‌خورند (مانند «احمدی»). اگر سیستم سیاست خاصی برای برچسب‌زنی القاب داشته باشد پذیرفته است، اما حالت استاندارد نادیده گرفتن القاب عمومی است.</div></details>
+<details class="qa"><summary><span>تفاوت «تهران» اول و «تهران» دوم در سؤال آزمونک NER چه بود؟</span></summary><div class="qa-a" dir="rtl" lang="fa">«تهران» اول در «سفر به تهران» مکانی جغرافیایی است و تگ LOC می‌گیرد. «تهران» دوم در «نقطه‌نظرات تهران» به دولت و حکومت مستقر در تهران اشاره دارد؛ بنابراین ویژگی سیاسی-جغرافیایی دارد و تگ GPE می‌گیرد.</div></details>
+<details class="qa"><summary><span>چرا در ارزیابی NER توکن‌های O را از مخرج کسرهای Precision و Recall حذف می‌کنیم؟</span></summary><div class="qa-a" dir="rtl" lang="fa">چون اکثریت مطلق کلمات متن غیرموجودیت (O) هستند. اگر Oها شمرده شوند، سیستمی که هیچ موجودیتی پیدا نمی‌کند و همه را O می‌زند هم دقتی بالای ۹۰٪ می‌گیرد که کاذب است. بنابراین ارزیابی فقط روی تگ‌های غیر O انجام می‌شود.</div></details>
+<details class="qa"><summary><span>در چه زمانی Precision و Recall با هم برابر می‌شوند؟</span></summary><div class="qa-a" dir="rtl" lang="fa">در وظایفی که همهٔ توکن‌های ورودی الزاماً برچسب‌زنی می‌شوند (مانند POS Tagging)، تعداد کلماتی که سیستم برچسب زده با تعداد کلمات واقعی متن برابر است و هر دو معیار برابر Accuracy می‌شوند. در NER یا بازیابی اطلاعات که سیستم تعداد متغیری برچسب غیر O یا سند برمی‌گرداند، Precision و Recall متفاوت‌اند.</div></details>
+<details class="qa"><summary><span>آیا امکان دارد یک نماد زبانی به چند مفهوم یا یک مصداق به چند نماد اشاره کند؟</span></summary><div class="qa-a" dir="rtl" lang="fa">بله؛ روابط در مثلث معنا ان‌به‌ان (N-to-N) هستند. یک نماد به چند مفهوم اشاره می‌کند (Polysemy) و چند نماد به یک مفهوم اشاره می‌کنند (Synonymy). همچنین یک مصداق خارجی مانند سیارهٔ ناهید می‌تواند دو مفهوم «ستارهٔ صبحگاهی» و «ستارهٔ شامگاهی» را در ذهن تداعی کند.</div></details>
+<details class="qa"><summary><span>چرا مترادفی مطلق (Absolute Synonymy) در زبان واقعی تقریباً وجود ندارد؟</span></summary><div class="qa-a" dir="rtl" lang="fa">کلماتی که مفهوم یکسانی دارند از نظر کاربردشناختی (Pragmatics)، سطح ادب، ژانر متن یا بار احساسی تفاوت دارند و نمی‌توان آن‌ها را در تمام جمله‌ها بدون تغییر معنی جایگزین کرد (مانند «big» و «large»).</div></details>
+<details class="qa"><summary><span>شاخص PPMI چه مشکلی را در ماتریس‌های هم‌آیی کلمات حل می‌کند؟</span></summary><div class="qa-a" dir="rtl" lang="fa">PPMI جلوی هم‌آیی‌های تصادفی کلمات پرتکرار را می‌گیرد و بررسی می‌کند آیا حضور دو کلمه کنار هم پیوند معنایی (Association) واقعی دارد یا فقط به دلیل فراوانی بالای کلمات و شانس رخ داده است.</div></details>
+</div>
+<h2 id="۸-واژه-نامه-glossary" dir="rtl" lang="fa">۸. واژه‌نامه<span class="h-en" dir="ltr">Glossary</span></h2>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">فارسی</th><th dir="ltr" lang="en">English</th><th dir="rtl" lang="fa">توضیح کوتاه</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">شناسایی موجودیت‌های نامدار</td><td dir="ltr" lang="en">Named Entity Recognition (NER)</td><td dir="rtl" lang="fa">استخراج اسامی اشخاص، سازمان‌ها و مکان‌ها از متن</td></tr><tr><td dir="rtl" lang="fa">موجودیت سیاسی-جغرافیایی</td><td dir="ltr" lang="en">Geo-Political Entity (GPE)</td><td dir="rtl" lang="fa">برچسب NER برای کشورها یا حکومت‌های مستقر در پایتخت</td></tr><tr><td dir="rtl" lang="fa">ارزیابی سطح موجودیت</td><td dir="ltr" lang="en">Entity-Level Evaluation</td><td dir="rtl" lang="fa">محاسبهٔ معیارها بر اساس تطابق کامل مرز و نوع موجودیت</td></tr><tr><td dir="rtl" lang="fa">معناشناسی واژگانی</td><td dir="ltr" lang="en">Lexical Semantics</td><td dir="rtl" lang="fa">مطالعهٔ معنی کلمات به‌صورت منفرد و روابط معنایی آن‌ها</td></tr><tr><td dir="rtl" lang="fa">معناشناسی ترکیبی</td><td dir="ltr" lang="en">Compositional Semantics</td><td dir="rtl" lang="fa">مطالعهٔ ترکیب معانی کلمات برای ساخت معنی جمله</td></tr><tr><td dir="rtl" lang="fa">مثلث معنا</td><td dir="ltr" lang="en">Semantic Triangle</td><td dir="rtl" lang="fa">مدل سه‌گانهٔ نماد، مفهوم و مصداق</td></tr><tr><td dir="rtl" lang="fa">آنتولوژی ذهنی</td><td dir="ltr" lang="en">Mental Ontology</td><td dir="rtl" lang="fa">شبکهٔ گرافی مفاهیم در مغز انسان</td></tr><tr><td dir="rtl" lang="fa">سین‌ست</td><td dir="ltr" lang="en">Synset (Synonym Set)</td><td dir="rtl" lang="fa">واحد پایهٔ وردنت شامل کلماتی که در یک سنس مترادف‌اند</td></tr><tr><td dir="rtl" lang="fa">فراواژگی / زیرواژگی</td><td dir="ltr" lang="en">Hypernymy / Hyponymy</td><td dir="rtl" lang="fa">رابطهٔ کلاس پدر و فرزند (Is-A)</td></tr><tr><td dir="rtl" lang="fa">کل‌واژگی / جزواژگی</td><td dir="ltr" lang="en">Holonymy / Meronymy</td><td dir="rtl" lang="fa">رابطهٔ کل و جزء (Part-Of / Has-A)</td></tr><tr><td dir="rtl" lang="fa">معناشناسی توزیعی</td><td dir="ltr" lang="en">Distributional Semantics</td><td dir="rtl" lang="fa">مدل‌سازی معنی کلمه بر اساس توزیع کلمات هم‌آیند</td></tr><tr><td dir="rtl" lang="fa">کدگذاری وان‌هات</td><td dir="ltr" lang="en">One-Hot Encoding</td><td dir="rtl" lang="fa">بردار تنک به طول واژگان با یک خانهٔ ۱ و بقیه صفر</td></tr><tr><td dir="ltr" lang="en">TF-IDF</td><td dir="ltr" lang="en">Term Frequency - Inverse Document Frequency</td><td dir="rtl" lang="fa">وزن‌دهی کلمات بر اساس اهمیت در یک سند نسبت به کل اسناد</td></tr><tr><td dir="rtl" lang="fa">اطلاعات متقابل نقطه‌ای مثبت</td><td dir="ltr" lang="en">Positive PMI (PPMI)</td><td dir="rtl" lang="fa">سنجش پیوند معنایی غیرتصادفی میان دو کلمه</td></tr><tr><td dir="rtl" lang="fa">شباهت کسینوسی</td><td dir="ltr" lang="en">Cosine Similarity</td><td dir="rtl" lang="fa">سنجش شباهت دو بردار بر اساس کسینوس زاویهٔ میان آن‌ها</td></tr></tbody></table></div>
+<h2 id="۹-آزمونک-جلسه-نهم-session-9-quiz" dir="rtl" lang="fa">۹. آزمونک جلسهٔ نهم<span class="h-en" dir="ltr">Session 9 Quiz</span></h2>
+<h3 id="سؤال-۱" dir="rtl" lang="fa">سؤال ۱</h3>
+<p dir="rtl" lang="fa"><strong>الف)</strong> متن زیر را با فرمت BIO بر حسب NER برچسب بزنید.</p>
+<blockquote><p dir="rtl" lang="fa">نماینده سازمان ملل متحد در سفر به تهران با دکتر احمدی رئیس کمیته المپیک ایران ملاقات کرد و از نقطه‌نظرات تهران در مورد تحرکات ارمنستان مطلع شد.</p></blockquote>
+<p dir="rtl" lang="fa"><strong>ب)</strong> یک سیستم NER جملهٔ فوق را به این شکل برچسب زده است. دقت، فراخوان و F1 آن را محاسبه کنید و نحوهٔ محاسبه را توضیح دهید.</p>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">کلمه</th><th dir="rtl" lang="fa">برچسب سیستم</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">نماینده</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">سازمان</td><td dir="ltr" lang="en">B-ORG</td></tr><tr><td dir="rtl" lang="fa">ملل</td><td dir="ltr" lang="en">I-ORG</td></tr><tr><td dir="rtl" lang="fa">متحد</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">در</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">سفر</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">به</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">تهران</td><td dir="ltr" lang="en">B-LOC</td></tr><tr><td dir="rtl" lang="fa">با</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">دکتر</td><td dir="ltr" lang="en">B-PER</td></tr><tr><td dir="rtl" lang="fa">احمدی</td><td dir="ltr" lang="en">I-PER</td></tr><tr><td dir="rtl" lang="fa">رئیس</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">کمیته</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">المپیک</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">ایران</td><td dir="ltr" lang="en">B-LOC</td></tr><tr><td dir="rtl" lang="fa">ملاقات</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">کرد</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">و</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">از</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">نقطه‌نظرات</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">تهران</td><td dir="ltr" lang="en">B-GPE</td></tr><tr><td dir="rtl" lang="fa">در</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">مورد</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">تحرکات</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">ارمنستان</td><td dir="ltr" lang="en">B-LOC</td></tr><tr><td dir="rtl" lang="fa">مطلع</td><td dir="ltr" lang="en">O</td></tr><tr><td dir="rtl" lang="fa">شد</td><td dir="ltr" lang="en">O</td></tr></tbody></table></div>
+<p dir="rtl" lang="fa">(۲۷ کلمه موجود است.)</p>
+<h3 id="سؤال-۲" dir="rtl" lang="fa">سؤال ۲</h3>
+<p dir="rtl" lang="fa">پیکرهٔ زیر را در نظر بگیرید. بر اساس این پیکره، احتمال وقوع رشتهٔ <span class="math">P(<span class="m-text">the dog saw</span>)</span> را با فرض مارکوف Bigram و با Laplace smoothing محاسبه کنید (نیازی به در نظر گرفتن نماد شروع و پایان نیست).</p>
+<blockquote><p dir="ltr" lang="en">the cat saw a cat the cat on the mat and a dog went</p></blockquote>
+<h3 id="سؤال-۳" dir="rtl" lang="fa">سؤال ۳</h3>
+<p dir="rtl" lang="fa">در یک چت‌بات می‌خواهیم با دریافت هر جملهٔ انگلیسی در ورودی، آن را منفی کنیم و به‌عنوان خروجی چاپ کنیم (فاعل جملات اول یا دوم شخص است که در پاسخ معکوس می‌شود). با توجه به آنچه در درس خوانده‌اید چه راهکاری پیشنهاد می‌کنید؟ توضیح کامل روش؛ برای نمونه اگر از عبارات منظم حافظه‌دار استفاده می‌کنید، عبارت جایگزینی را بنویسید.</p>
+<p dir="rtl" lang="fa">نمونه‌ها:</p>
+<ul dir="auto"><li dir="ltr" lang="en">I go → you don&#x27;t go</li><li dir="ltr" lang="en">you will not go → I will go</li><li dir="ltr" lang="en">I&#x27;ve never liked it → you&#x27;ve ever liked it</li></ul>
+      </div>
+
+      <div class="session-foot-note">
+        این صفحه یادداشت مطالعاتی دانشجویان بر اساس جلسهٔ کلاس است و جایگزین اعلام‌های رسمی استاد نیست.
+        منبع اصلی درس: <span dir="ltr">Jurafsky &amp; Martin, Speech and Language Processing (3rd ed. draft)</span>.
+        برای اصلاح یا تکمیل یادداشت‌ها، از طریق مخزن گیت‌هاب اقدام کنید.
+      </div>
+
+      <nav class="session-nav" aria-label="ناوبری جلسات">
+        <a class="prev" href="session-08.html"><span class="sn-label">جلسهٔ قبل</span><span class="sn-title">جلسه ۰۸ — شبکه‌های عصبی و بردارهای کلمات</span></a>
+        
+      </nav>
+    </article>
+
+    <aside class="toc" data-toc aria-label="فهرست مطالب">
+      <div class="toc-title">در این صفحه</div>
+      <ol><li><a href="#۱-مرور-آزمونک-جلسه-هشتم-quiz-review-ner-evaluation">۱. مرور آزمونک جلسهٔ هشتم</a></li>
+<li class="toc-sub"><a href="#۱-۱-سیاست-های-برچسب-زنی-موجودیت-های-نامدار">۱.۱. سیاست‌های برچسب‌زنی موجودیت‌های نامدار</a></li>
+<li class="toc-sub"><a href="#۱-۲-سطوح-ارزیابی-ner">۱.۲. سطوح ارزیابی NER</a></li>
+<li class="toc-sub"><a href="#۱-۳-مقایسه-معیارها-در-وظایف-مختلف">۱.۳. مقایسهٔ معیارها در وظایف مختلف</a></li>
+<li><a href="#۲-مقدمه-ای-بر-معناشناسی-introduction-to-semantics">۲. مقدمه‌ای بر معناشناسی</a></li>
+<li class="toc-sub"><a href="#۲-۱-شاخه-های-اصلی-معناشناسی">۲.۱. شاخه‌های اصلی معناشناسی</a></li>
+<li><a href="#۳-مثلث-معنا-و-آنتولوژی-ذهنی-semantic-triangle-mental-ontology">۳. مثلث معنا و آنتولوژی ذهنی</a></li>
+<li class="toc-sub"><a href="#۳-۱-ارکان-سه-گانه-مثلث-معنا">۳.۱. ارکان سه‌گانهٔ مثلث معنا</a></li>
+<li class="toc-sub"><a href="#۳-۲-نگاشت-های-چند-به-چند">۳.۲. نگاشت‌های چند به چند</a></li>
+<li class="toc-sub"><a href="#۳-۳-آنتولوژی-ذهنی-و-سوءتفاهم">۳.۳. آنتولوژی ذهنی و سوءتفاهم</a></li>
+<li><a href="#۴-پایگاه-های-دانش-واژگانی-وردنت-و-فارس-نت-lexical-knowledge-bases">۴. پایگاه‌های دانش واژگانی: وردنت و فارس‌نت</a></li>
+<li class="toc-sub"><a href="#۴-۱-تاریخچه-و-انگیزه-وردنت">۴.۱. تاریخچه و انگیزهٔ وردنت</a></li>
+<li class="toc-sub"><a href="#۴-۲-پروژه-فارس-نت-و-چالش-های-توسعه-آن">۴.۲. پروژهٔ فارس‌نت و چالش‌های توسعهٔ آن</a></li>
+<li class="toc-sub"><a href="#۴-۳-ساختار-وردنت-تفکیک-صورت-واژه-از-سنس">۴.۳. ساختار وردنت: تفکیک صورت واژه از سنس</a></li>
+<li class="toc-sub"><a href="#۴-۴-روابط-واژگانی-و-معنایی-اصلی">۴.۴. روابط واژگانی و معنایی اصلی</a></li>
+<li><a href="#۵-معناشناسی-توزیعی-distributional-semantics">۵. معناشناسی توزیعی</a></li>
+<li class="toc-sub"><a href="#۵-۱-اصل-بنیادی-معناشناسی-توزیعی">۵.۱. اصل بنیادی معناشناسی توزیعی</a></li>
+<li class="toc-sub"><a href="#۵-۲-سناریوی-واژه-ناآشنای-شفن">۵.۲. سناریوی واژهٔ ناآشنای «شفن»</a></li>
+<li><a href="#۶-بازنمایی-های-برداری-واژگان-word-vector-representations">۶. بازنمایی‌های برداری واژگان</a></li>
+<li class="toc-sub"><a href="#۶-۱-روش-های-اولیه-و-محدودیت-های-آن-ها">۶.۱. روش‌های اولیه و محدودیت‌های آن‌ها</a></li>
+<li class="toc-sub"><a href="#۶-۲-ماتریس-های-هم-آیی">۶.۲. ماتریس‌های هم‌آیی</a></li>
+<li class="toc-sub"><a href="#۶-۳-شاخص-ppmi">۶.۳. شاخص PPMI</a></li>
+<li class="toc-sub"><a href="#۶-۴-بردارهای-تنک-در-برابر-بردارهای-متراکم">۶.۴. بردارهای تنک در برابر بردارهای متراکم</a></li>
+<li><a href="#۷-پرسش-و-پاسخ-های-کلاس-class-q-a">۷. پرسش و پاسخ‌های کلاس</a></li>
+<li><a href="#۸-واژه-نامه-glossary">۸. واژه‌نامه</a></li>
+<li><a href="#۹-آزمونک-جلسه-نهم-session-9-quiz">۹. آزمونک جلسهٔ نهم</a></li>
+<li class="toc-sub"><a href="#سؤال-۱">سؤال ۱</a></li>
+<li class="toc-sub"><a href="#سؤال-۲">سؤال ۲</a></li>
+<li class="toc-sub"><a href="#سؤال-۳">سؤال ۳</a></li></ol>
+    </aside>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-brand" style="margin-bottom:14px">
+      <span class="brand-logo" aria-hidden="true"><img src="../assets/img/sbu-logo.svg" alt=""></span>
+      <span><strong>پردازش زبان‌های طبیعی</strong><span>NLP · SBU</span></span>
+    </div>
+    <div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0">
+      <span>© <span data-year>2026</span> — پردازش زبان‌های طبیعی · دانشگاه شهید بهشتی</span>
+      <span class="mono">NLP · SBU</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>
