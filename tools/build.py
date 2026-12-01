@@ -128,6 +128,8 @@ MATH_CMDS = {
     "\\cdots": "⋯",
     "\\dots": "…",
     "\\approx": "≈",
+    "\\in": "∈",
+    "\\pm": "±",
     "\\Rightarrow": "⇒",
     "\\rightarrow": "→",
     "\\to": "→",
@@ -170,6 +172,22 @@ def math_inline(s: str) -> str:
                             )
                             i = j
                             continue
+            out.append(esc(c))
+            i += 1
+            continue
+        if s.startswith("\\sqrt", i):
+            j = i + 5
+            while j < n and s[j].isspace():
+                j += 1
+            if j < n and s[j] == "{":
+                content, j = _brace_span(s, j)
+                if content is not None and j <= n:
+                    out.append(
+                        f'<span class="sqrt">√<span class="sqrt-arg">'
+                        f"{math_inline(content)}</span></span>"
+                    )
+                    i = j
+                    continue
             out.append(esc(c))
             i += 1
             continue
@@ -796,7 +814,9 @@ def note_cards(published: Dict[int, Dict[str, str]], prefix: str = "") -> str:
     <span class="note-arrow">مطالعه <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></span>
   </div>
 </a>""")
-    return "\n".join(cards)
+    return "\n".join(
+        line.rstrip() for line in "\n".join(cards).splitlines()
+    )
 
 
 def inject(path: Path, start: str, end: str, value: str) -> bool:
