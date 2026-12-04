@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ورد۲وک، نمونه‌برداری منفی و شبکه‌های برگشتی — جلسه ۱۰ · پردازش زبان‌های طبیعی</title>
+<meta name="description" content="گذر از بردارهای پراکنده به امبدینگ‌های متراکم، معماری‌های CBOW و Skip-gram، آموزش با نمونه‌برداری منفی، خاصیت قیاس‌پذیری، تغییرات معنایی و بایاس بردارها، و مرور شبکه‌های عصبی برگشت">
+<meta name="theme-color" content="#1d4ed8">
+<script>(function(){try{var t=localStorage.getItem("nlp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="icon" href="../assets/img/sbu-logo-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+<div class="read-progress" data-read-progress aria-hidden="true"><span></span></div>
+
+<header class="session-topbar">
+  <div class="container inner">
+    <span class="brand-logo brand-logo--sm" aria-hidden="true"><img src="../assets/img/sbu-logo.svg" alt=""></span>
+    <a class="back" href="../notes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg><span>یادداشت‌ها</span></a>
+    <div class="bar-title"><span class="mono">S۱۰</span>ورد۲وک، نمونه‌برداری منفی و شبکه‌های برگشتی</div>
+    <div class="actions">
+      <button class="icon-btn" type="button" data-print aria-label="چاپ صفحه" title="چاپ صفحه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="تغییر پوسته" title="تغییر پوسته"><svg data-icon-moon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg><svg data-icon-sun viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="container">
+  <div class="session-layout">
+    <article class="session-main">
+      <header class="session-hero">
+        <nav class="breadcrumb" aria-label="مسیر">
+          <a href="../index.html">خانه</a><span class="sep">/</span>
+          <a href="../notes.html">یادداشت جلسات</a><span class="sep">/</span>
+          <span>جلسه ۱۰</span>
+        </nav>
+        <div class="session-kicker">
+          <span class="badge badge--live">جلسه ۱۰</span>
+          <span class="tag tag--brand">پردازش زبان‌های طبیعی</span>
+        </div>
+        <h1>ورد۲وک، نمونه‌برداری منفی و شبکه‌های برگشتی</h1>
+        <div class="h1-en" dir="ltr">Word2Vec, Negative Sampling &amp; Recurrent Networks</div>
+        <div class="session-summary"><strong>خلاصه: </strong>گذر از بردارهای پراکنده به امبدینگ‌های متراکم، معماری‌های CBOW و Skip-gram، آموزش با نمونه‌برداری منفی، خاصیت قیاس‌پذیری، تغییرات معنایی و بایاس بردارها، و مرور شبکه‌های عصبی برگشتی و Teacher Forcing.</div>
+        <div class="session-meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>دکتر مهرنوش شمس‌فرد</span></span></div>
+      </header>
+
+      <details class="toc-mobile"><summary>فهرست مطالب</summary><ol><li><a href="#۱-از-بردارهای-پراکنده-به-بردارهای-متراکم-from-sparse-to-dense-embeddings">۱. از بردارهای پراکنده به بردارهای متراکم</a></li>
+<li class="toc-sub"><a href="#۱-۱-چالش-های-بردارهای-پراکنده">۱.۱. چالش‌های بردارهای پراکنده</a></li>
+<li class="toc-sub"><a href="#۱-۲-مزایای-بردارهای-متراکم-و-کوتاه">۱.۲. مزایای بردارهای متراکم و کوتاه</a></li>
+<li><a href="#۲-مدل-word2vec-cbow-و-skip-gram-word2vec-architectures">۲. مدل Word2Vec: CBOW و Skip-gram</a></li>
+<li class="toc-sub"><a href="#۲-۱-چارچوب-عمومی-شبکه">۲.۱. چارچوب عمومی شبکه</a></li>
+<li class="toc-sub"><a href="#۲-۲-معماری-cbow">۲.۲. معماری CBOW</a></li>
+<li class="toc-sub"><a href="#۲-۳-معماری-skip-gram">۲.۳. معماری Skip-gram</a></li>
+<li class="toc-sub"><a href="#۲-۴-استخراج-بردارهای-امبدینگ-از-ماتریس-های-وزن">۲.۴. استخراج بردارهای امبدینگ از ماتریس‌های وزن</a></li>
+<li><a href="#۳-نمونه-برداری-منفی-negative-sampling-sgns">۳. نمونه‌برداری منفی</a></li>
+<li class="toc-sub"><a href="#۳-۱-چالش-محاسباتی-softmax">۳.۱. چالش محاسباتی Softmax</a></li>
+<li class="toc-sub"><a href="#۳-۲-ایده-اصلی">۳.۲. ایدهٔ اصلی</a></li>
+<li class="toc-sub"><a href="#۳-۳-ساخت-نمونه-های-مثبت-و-منفی">۳.۳. ساخت نمونه‌های مثبت و منفی</a></li>
+<li class="toc-sub"><a href="#۳-۴-تابع-هدف-ریاضی">۳.۴. تابع هدف ریاضی</a></li>
+<li><a href="#۴-پارامترها-و-تحلیل-بردارهای-ایستا-parameters-static-embeddings">۴. پارامترها و تحلیل بردارهای ایستا</a></li>
+<li class="toc-sub"><a href="#۴-۱-تأثیر-اندازه-پنجره-بافت">۴.۱. تأثیر اندازهٔ پنجرهٔ بافت</a></li>
+<li class="toc-sub"><a href="#۴-۲-خاصیت-قیاس-پذیری-خطی">۴.۲. خاصیت قیاس‌پذیری خطی</a></li>
+<li class="toc-sub"><a href="#۴-۳-آزمون-های-ارزیابی-قیاسی">۴.۳. آزمون‌های ارزیابی قیاسی</a></li>
+<li class="toc-sub"><a href="#۴-۴-ردیابی-تغییرات-معنایی-در-طول-زمان">۴.۴. ردیابی تغییرات معنایی در طول زمان</a></li>
+<li class="toc-sub"><a href="#۴-۵-بایاس-الگوریتمیک-و-فرهنگی">۴.۵. بایاس الگوریتمیک و فرهنگی</a></li>
+<li class="toc-sub"><a href="#۴-۶-محدودیت-اصلی-بردارهای-ایستا">۴.۶. محدودیت اصلی بردارهای ایستا</a></li>
+<li><a href="#۵-مرور-و-بسط-شبکه-های-عصبی-برگشتی-recurrent-neural-networks">۵. مرور و بسط شبکه‌های عصبی برگشتی</a></li>
+<li class="toc-sub"><a href="#۵-۱-نیاز-به-شبکه-های-برگشتی">۵.۱. نیاز به شبکه‌های برگشتی</a></li>
+<li class="toc-sub"><a href="#۵-۲-ساختار-و-ریاضیات-rnn">۵.۲. ساختار و ریاضیات RNN</a></li>
+<li class="toc-sub"><a href="#۵-۳-الگوهای-اصلی-کاربرد-rnn">۵.۳. الگوهای اصلی کاربرد RNN</a></li>
+<li class="toc-sub"><a href="#۵-۴-تکنیک-teacher-forcing">۵.۴. تکنیک Teacher Forcing</a></li>
+<li class="toc-sub"><a href="#۵-۵-چالش-ها-و-محدودیت-های-rnn">۵.۵. چالش‌ها و محدودیت‌های RNN</a></li>
+<li><a href="#۶-پرسش-و-پاسخ-های-کلاس-class-q-a">۶. پرسش و پاسخ‌های کلاس</a></li>
+<li><a href="#۷-واژه-نامه-glossary">۷. واژه‌نامه</a></li></ol></details>
+
+      <div class="prose">
+<h2 id="۱-از-بردارهای-پراکنده-به-بردارهای-متراکم-from-sparse-to-dense-embeddings" dir="rtl" lang="fa">۱. از بردارهای پراکنده به بردارهای متراکم<span class="h-en" dir="ltr">From Sparse to Dense Embeddings</span></h2>
+<p dir="rtl" lang="fa">در جلسات گذشته، بازنمایی کلمات بر پایهٔ ماتریس‌های هم‌رخدادی (Co-occurrence Matrices) و بردارهای شمارشی بررسی شد. این بردارها بلند و پراکنده (Long &amp; Sparse) هستند و محدودیت‌های جدی دارند.</p>
+<h3 id="۱-۱-چالش-های-بردارهای-پراکنده" dir="rtl" lang="fa">۱.۱. چالش‌های بردارهای پراکنده</h3>
+<ol dir="auto"><li dir="rtl" lang="fa"><strong>ابعاد بسیار بالا (High Dimensionality):</strong> طول بردار برابر اندازهٔ واژگان (<span class="math">|V|</span>) است که در پروژه‌های واقعی بین ۲۰٬۰۰۰ تا ۱۰۰٬۰۰۰ یا حتی چند میلیون کلمه است.</li><li dir="rtl" lang="fa"><strong>پراکندگی داده‌ها (Sparsity):</strong> اکثر درایه‌های بردار صفرند. این امر فضای ذخیره‌سازی را هدر می‌دهد و بار محاسباتی شبکه‌های عصبی را سنگین می‌کند.</li><li dir="rtl" lang="fa"><strong>عدم بازنمایی شباهت معنایی پیوسته:</strong> در بردارهای وان‌هات، ضرب داخلی هر دو بردار متمایز صفر است؛ یعنی همهٔ کلمات در این فضا متعامد (Orthogonal) هستند و هیچ شباهتی میان آن‌ها بازنمایی نمی‌شود.</li></ol>
+<h3 id="۱-۲-مزایای-بردارهای-متراکم-و-کوتاه" dir="rtl" lang="fa">۱.۲. مزایای بردارهای متراکم و کوتاه</h3>
+<p dir="rtl" lang="fa">بردارهای متراکم (Short &amp; Dense Embeddings) در ابعاد بسیار کوچک‌تری، معمولاً <span class="math">d = 100</span> تا <span class="math">d = 300</span> و در برخی کارها تا <span class="math">d = 500</span>، تعریف می‌شوند:</p>
+<ul dir="auto"><li dir="rtl" lang="fa">تمام درایه‌ها اعداد حقیقی پیوسته (Real-valued Floating Points) و غیرصفرند.</li><li dir="rtl" lang="fa">هر بعد بردار یک ویژگی معنایی نهفته و فشرده‌شده (Latent Semantic Feature) را بازنمایی می‌کند.</li><li dir="rtl" lang="fa">کلماتی که در بافت‌های مشابه رخ می‌دهند، بردارهای نزدیک به هم در این فضای کم‌بعد پیدا می‌کنند.</li></ul>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">ویژگی</th><th dir="rtl" lang="fa">بردارهای پراکنده (Sparse)</th><th dir="rtl" lang="fa">بردارهای متراکم (Dense)</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">طول بردار</td><td dir="rtl" lang="fa">برابر اندازهٔ واژگان (<span class="math">V</span>)</td><td dir="rtl" lang="fa">بعد ثابت و کوچک <span class="math">d</span> (معمولاً ۱۰۰ تا ۳۰۰)</td></tr><tr><td dir="rtl" lang="fa">تراکم مقادیر</td><td dir="rtl" lang="fa">اکثر درایه‌ها صفر</td><td dir="rtl" lang="fa">تمام درایه‌ها اعداد اعشاری پیوسته</td></tr><tr><td dir="rtl" lang="fa">هزینهٔ محاسباتی</td><td dir="rtl" lang="fa">بسیار بالا به دلیل ضرب ماتریس‌های بزرگ</td><td dir="rtl" lang="fa">بهینه و مناسب برای شبکه‌های عصبی</td></tr><tr><td dir="rtl" lang="fa">مدل‌سازی شباهت</td><td dir="rtl" lang="fa">نیازمند روش‌های کاهش بعد جداگانه</td><td dir="rtl" lang="fa">مستقیم و الگوریتمیک بر اساس بافت</td></tr></tbody></table></div>
+<h2 id="۲-مدل-word2vec-cbow-و-skip-gram-word2vec-architectures" dir="auto">۲. مدل Word2Vec: CBOW و Skip-gram<span class="h-en" dir="ltr">Word2Vec Architectures</span></h2>
+<p dir="rtl" lang="fa">الگوریتم Word2Vec را توماش میکولوف (Tomas Mikolov) و همکارانش در گوگل معرفی کردند. این الگوریتم پارادایم بازنمایی کلمه را از «شمارش هم‌رخدادی‌ها» به «پیش‌بینی بافت» (Prediction-based Paradigm) تغییر داد.</p>
+<h3 id="۲-۱-چارچوب-عمومی-شبکه" dir="rtl" lang="fa">۲.۱. چارچوب عمومی شبکه</h3>
+<p dir="rtl" lang="fa">در Word2Vec یک شبکهٔ عصبی ساده با یک لایهٔ پنهان آموزش داده می‌شود. هدف نهایی شبکه لزوماً طبقه‌بندی نیست؛ پس از پایان آموزش، ماتریس وزن‌های آموزش‌دیده (Weight Matrix) به‌عنوان بردار امبدینگ کلمات استخراج می‌شود و بقیهٔ شبکه دور انداخته می‌شود.</p>
+<div class="callout callout--note"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span>چرا طبقه‌بند دور ریخته می‌شود؟</span><span class="co-label">Note</span></div><div class="callout-body"><p dir="rtl" lang="fa">وظیفهٔ کمکی (Auxiliary Task) پیش‌بینی کلمهٔ هدف یا کلمهٔ بافت، فقط ابزاری برای وادار کردن ماتریس وزن به یادگیری روابط بافتی است. آنچه به‌عنوان محصول نهایی نگه داشته می‌شود، خودِ بردارهای کلمات است، نه طبقه‌بند خروجی.</p></div></div>
+<p dir="rtl" lang="fa">این مدل دو معماری اصلی دارد:</p>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>CBOW (Continuous Bag-of-Words):</strong> پیش‌بینی کلمهٔ هدف از روی کلمات بافت همسایگی.</li><li dir="rtl" lang="fa"><strong>Skip-gram:</strong> پیش‌بینی کلمات بافت همسایگی از روی یک کلمهٔ هدف.</li></ul>
+<h3 id="۲-۲-معماری-cbow" dir="rtl" lang="fa">۲.۲. معماری CBOW</h3>
+<p dir="rtl" lang="fa">در CBOW هدف شبکه پیش‌بینی کلمهٔ هدف <span class="math">w<sub>t</sub></span> با داشتن کلمات بافت در یک پنجرهٔ مشخص (<span class="math">w<sub>t-2</sub>, w<sub>t-1</sub>, w<sub>t+1</sub>, w<sub>t+2</sub></span>) است.</p>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>ورودی شبکه:</strong> بردارهای وان‌هات کلمات بافت همسایه.</li><li dir="rtl" lang="fa"><strong>لایهٔ پنهان:</strong> بردارهای وان‌هات در ماتریس وزنی <span class="math">W<sub>|V| × d</sub></span> ضرب می‌شوند و سپس میانگین (یا مجموع) آن‌ها در لایهٔ پنهان محاسبه می‌شود. این لایه تابع فعال‌سازی غیرخطی ندارد و فقط میانگین‌گیری خطی انجام می‌دهد.</li><li dir="rtl" lang="fa"><strong>لایهٔ خروجی:</strong> بردار حاصل در ماتریس وزنی خروجی <span class="math">W&#x27;<sub>d × |V|</sub></span> ضرب می‌شود و پس از اعمال Softmax، توزیع احتمال روی کل واژگان برای تعیین کلمهٔ هدف تولید می‌شود.</li></ul>
+<h3 id="۲-۳-معماری-skip-gram" dir="auto">۲.۳. معماری Skip-gram</h3>
+<p dir="rtl" lang="fa">در Skip-gram فرایند برعکس است: شبکه یک کلمهٔ هدف <span class="math">w<sub>t</sub></span> را در ورودی می‌گیرد و تلاش می‌کند کلمات بافت اطراف آن را پیش‌بینی کند.</p>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>ورودی شبکه:</strong> بردار وان‌هات کلمهٔ هدف <span class="math">w<sub>t</sub></span>.</li><li dir="rtl" lang="fa"><strong>خروجی شبکه:</strong> به تعداد کلمات پنجرهٔ همسایگی، خروجی‌هایی با ابعاد واژگان <span class="math">|V|</span> تولید می‌شود که احتمال حضور هر کلمه در همسایگی کلمهٔ هدف را مشخص می‌کند.</li></ul>
+<figure class="diagram" dir="ltr"><svg viewBox="0 0 640 236" fill="none" aria-hidden="true">  <defs>    <marker id="arr-w2v" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">      <path d="M0 0 8 4 0 8z" fill="currentColor"/>    </marker>  </defs>  <g font-family="Vazirmatn, sans-serif" text-anchor="middle" fill="currentColor">    <text x="150" y="18" font-size="12">CBOW</text>    <text x="480" y="18" font-size="12">Skip-gram</text>    <text x="150" y="232" font-size="10" opacity=".65">از چند کلمهٔ بافت به یک کلمهٔ هدف</text>    <text x="480" y="232" font-size="10" opacity=".65">از یک کلمهٔ هدف به چند کلمهٔ بافت</text>  </g>  <g fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2">    <rect x="20" y="36" width="92" height="30" rx="7"/>    <rect x="20" y="84" width="92" height="30" rx="7"/>    <rect x="20" y="132" width="92" height="30" rx="7"/>    <rect x="20" y="180" width="92" height="30" rx="7"/>    <rect x="176" y="96" width="92" height="40" rx="9"/>    <rect x="340" y="96" width="92" height="40" rx="9"/>    <rect x="528" y="36" width="92" height="30" rx="7"/>    <rect x="528" y="84" width="92" height="30" rx="7"/>    <rect x="528" y="132" width="92" height="30" rx="7"/>    <rect x="528" y="180" width="92" height="30" rx="7"/>  </g>  <g font-size="10.5" font-family="Vazirmatn, sans-serif" text-anchor="middle" fill="currentColor">    <text x="66" y="55">w(t−2)</text>    <text x="66" y="103">w(t−1)</text>    <text x="66" y="151">w(t+1)</text>    <text x="66" y="199">w(t+2)</text>    <text x="222" y="120" font-size="11.5">w(t)</text>    <text x="386" y="120" font-size="11.5">w(t)</text>    <text x="574" y="55">w(t−2)</text>    <text x="574" y="103">w(t−1)</text>    <text x="574" y="151">w(t+1)</text>    <text x="574" y="199">w(t+2)</text>  </g>  <g stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" marker-end="url(#arr-w2v)">    <line x1="114" y1="51" x2="172" y2="102"/>    <line x1="114" y1="99" x2="172" y2="112"/>    <line x1="114" y1="147" x2="172" y2="122"/>    <line x1="114" y1="195" x2="172" y2="132"/>    <line x1="434" y1="110" x2="524" y2="51"/>    <line x1="434" y1="112" x2="524" y2="99"/>    <line x1="434" y1="120" x2="524" y2="147"/>    <line x1="434" y1="124" x2="524" y2="195"/>  </g>  <line x1="320" y1="34" x2="320" y2="216" stroke="currentColor" stroke-opacity=".2" stroke-width="1" stroke-dasharray="4 5"/></svg></figure>
+<h3 id="۲-۴-استخراج-بردارهای-امبدینگ-از-ماتریس-های-وزن" dir="rtl" lang="fa">۲.۴. استخراج بردارهای امبدینگ از ماتریس‌های وزن</h3>
+<p dir="rtl" lang="fa">در این شبکه دو ماتریس وزنی وجود دارد:</p>
+<ol dir="auto"><li dir="rtl" lang="fa"><strong>ماتریس وزن ورودی به لایهٔ پنهان (<span class="math">W<sub>|V| × d</sub></span>):</strong> هر سطر آن متناظر با یک کلمه در واژگان و یک بردار <span class="math">d</span>-بعدی است.</li><li dir="rtl" lang="fa"><strong>ماتریس وزن لایهٔ پنهان به خروجی (<span class="math">W&#x27;<sub>d × |V|</sub></span>):</strong> هر ستون آن (یا سطر ترانهاده) نیز یک بردار <span class="math">d</span>-بعدی برای کلمه ارائه می‌دهد.</li></ol>
+<p dir="rtl" lang="fa">در عمل معمولاً از سطرهای ماتریس ورودی <span class="math">W</span> به‌عنوان بردار نهایی امبدینگ استفاده می‌شود؛ هرچند برخی پیاده‌سازی‌ها میانگین ماتریس ورودی <span class="math">W</span> و ترانهادهٔ ماتریس خروجی <span class="math">W&#x27;</span> را برمی‌گزینند.</p>
+<h2 id="۳-نمونه-برداری-منفی-negative-sampling-sgns" dir="auto">۳. نمونه‌برداری منفی<span class="h-en" dir="ltr">Negative Sampling (SGNS)</span></h2>
+<h3 id="۳-۱-چالش-محاسباتی-softmax" dir="rtl" lang="fa">۳.۱. چالش محاسباتی Softmax</h3>
+<p dir="rtl" lang="fa">در حالت استاندارد Skip-gram، احتمال شرطی کلمهٔ بافت <span class="math">c</span> به شرط کلمهٔ هدف <span class="math">w</span> با Softmax محاسبه می‌شود:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">P(c <span class="m-mid">|</span> w) = <span class="frac"><span class="frac-n"><span class="m-text">exp</span>(v<sub>c</sub><sup>T</sup> · v<sub>w</sub>)</span><span class="frac-d"><span class="m-op">∑</span><sub>w&#x27; ∈ V</sub> <span class="m-text">exp</span>(v<sub>w&#x27;</sub><sup>T</sup> · v<sub>w</sub>)</span></span></span></div></div>
+<p dir="rtl" lang="fa">مخرج کسر روی تمام کلمات واژگان (<span class="math">|V|</span>) جمع می‌زند. اگر اندازهٔ واژگان ۱۰۰٬۰۰۰ کلمه باشد، برای هر کلمه در هر گام آموزش باید ۱۰۰٬۰۰۰ ضرب داخلی انجام شود؛ این محاسبات فوق‌العاده سنگین و کند است.</p>
+<h3 id="۳-۲-ایده-اصلی" dir="rtl" lang="fa">۳.۲. ایدهٔ اصلی</h3>
+<p dir="rtl" lang="fa">برای حل این مشکل، نمونه‌برداری منفی (Negative Sampling) جایگزین Softmax کامل می‌شود. ایدهٔ اصلی تبدیل مسئلهٔ پیش‌بینی چندکلاسه (Multi-class Classification) به یک مسئلهٔ طبقه‌بندی دوتایی (Binary Classification / Logistic Regression) است.</p>
+<p dir="rtl" lang="fa">در این حالت شبکه فقط باید تصمیم بگیرد: «آیا جفت کلمهٔ <span class="math">(w, c)</span> یک جفت واقعی همسایه در متن است (کلاس ۱) یا خیر (کلاس ۰)؟»</p>
+<h3 id="۳-۳-ساخت-نمونه-های-مثبت-و-منفی" dir="rtl" lang="fa">۳.۳. ساخت نمونه‌های مثبت و منفی</h3>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>نمونه‌های مثبت (<span class="math">D<sup>+</sup></span>):</strong> جفت کلمهٔ هدف و بافتی که واقعاً در پنجرهٔ همسایگی متون پیکرهٔ آموزشی کنار هم رخ داده‌اند؛ مثلاً جفت (کاپشن، گرم).</li><li dir="rtl" lang="fa"><strong>نمونه‌های منفی (<span class="math">D<sup>-</sup></span>):</strong> به ازای هر نمونهٔ مثبت، <span class="math">k</span> کلمه انتخاب می‌شود که در پنجرهٔ همسایگی کلمهٔ هدف رخ نداده‌اند؛ مثلاً جفت (کاپشن، پروژکتور). در پیاده‌سازی‌های استاندارد، این کلمات تصادفی از توزیع فراوانی واژگان (Unigram به توان ۰٫۷۵) کشیده می‌شوند، نه با احتمال یکسان؛ بنابراین تضمین قطعی عدم همسایگی وجود ندارد. مقدار <span class="math">k</span> معمولاً در داده‌های بزرگ ۲ تا ۵ و در داده‌های کوچک ۵ تا ۲۰ است.</li></ul>
+<h3 id="۳-۴-تابع-هدف-ریاضی" dir="rtl" lang="fa">۳.۴. تابع هدف ریاضی</h3>
+<p dir="rtl" lang="fa">در SGNS هدف، ماکسیمم‌سازی تابع لوگاریتم احتمال برای نمونه‌های مثبت و منفی است. برای جفت کلمهٔ هدف <span class="math">w</span> و بافت <span class="math">c</span>:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">L<sub>SGNS</sub> = <span class="m-text">log</span> σ(v<sub>c</sub><sup>T</sup> · v<sub>w</sub>) + <span class="m-op">∑</span><sub>i=1</sub><sup>k</sup> <span class="m-text">log</span> σ(-v<sub>w<sub>i</sub></sub><sup>T</sup> · v<sub>w</sub>)</span></div></div>
+<p dir="rtl" lang="fa">که در آن:</p>
+<ul dir="auto"><li dir="rtl" lang="fa"><span class="math">σ(x) = <span class="frac"><span class="frac-n">1</span><span class="frac-d">1 + e<sup>-x</sup></span></span></span> تابع سیگموئید است.</li><li dir="rtl" lang="fa"><span class="math">v<sub>w</sub></span> بردار کلمهٔ هدف و <span class="math">v<sub>c</sub></span> بردار کلمهٔ بافت است. برای سادگی، <span class="math">v<sub>w</sub></span> از سطرهای ماتریس ورودی <span class="math">W</span> و <span class="math">v<sub>c</sub></span> از ستون‌های ماتریس خروجی <span class="math">W&#x27;</span> گرفته می‌شود.</li><li dir="rtl" lang="fa"><span class="math">w<sub>i</sub></span> کلمات نمونه‌برداری‌شدهٔ منفی هستند.</li><li dir="rtl" lang="fa">چون <span class="math">σ(-x) = 1 - σ(x)</span>، ماکسیمم‌سازی این تابع باعث می‌شود احتمال سیگموید برای جفت‌های همسایه به ۱ و برای جفت‌های غیرهمسایه به ۰ نزدیک شود؛ در نتیجه ضرب داخلی بردارهای همسایه بزرگ مثبت و ضرب داخلی نمونه‌های منفی بزرگ منفی می‌شود.</li></ul>
+<p dir="rtl" lang="fa">با الگوریتم انتشار به عقب (Backpropagation)، ضرب داخلی بردارهای همسایه افزایش و ضرب داخلی بردارهای منفی کاهش می‌یابد تا بردارها در فضای ویژگی تنظیم شوند.</p>
+<div class="callout callout--important"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.8 19.2A1.2 1.2 0 0 0 3.9 21h16.2a1.2 1.2 0 0 0 1.1-1.8L12 3Z"/><path d="M12 9v5"/><circle cx="12" cy="17.4" r=".8" fill="currentColor" stroke="none"/></svg></span><span>چرا نمونه‌برداری منفی سریع‌تر است؟</span><span class="co-label">Important</span></div><div class="callout-body"><p dir="rtl" lang="fa">به‌جای محاسبهٔ Softmax روی کل واژگان، در هر گام فقط یک نمونهٔ مثبت و <span class="math">k</span> نمونهٔ منفی (<span class="math">k</span> معمولاً ۲ تا ۵) ارزیابی می‌شوند. بنابراین هزینهٔ محاسباتی هر گام از مرتبهٔ <span class="math">|V|</span> به مرتبهٔ <span class="math">k</span> کاهش می‌یابد.</p></div></div>
+<h2 id="۴-پارامترها-و-تحلیل-بردارهای-ایستا-parameters-static-embeddings" dir="rtl" lang="fa">۴. پارامترها و تحلیل بردارهای ایستا<span class="h-en" dir="ltr">Parameters &amp; Static Embeddings</span></h2>
+<h3 id="۴-۱-تأثیر-اندازه-پنجره-بافت" dir="rtl" lang="fa">۴.۱. تأثیر اندازهٔ پنجرهٔ بافت</h3>
+<p dir="rtl" lang="fa">اندازهٔ پنجرهٔ همسایگی (<span class="math">W</span>) تأثیر مستقیمی بر نوع شباهت استخراج‌شده دارد:</p>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>پنجره‌های کوچک (<span class="math">W = 1</span> یا <span class="math">W = 2</span>):</strong> بردارهای نزدیک بیشتر شباهت نحوی و دستوری (Syntactic / Functional Similarity) را نشان می‌دهند؛ مانند ارتباط صفت و موصوف یا دو فعل هم‌نقش.</li><li dir="rtl" lang="fa"><strong>پنجره‌های بزرگ‌تر (<span class="math">W = 5</span> تا <span class="math">W = 10</span>):</strong> بردارهای نزدیک بیشتر شباهت معنایی و موضوعی (Semantic / Topical Similarity) را نشان می‌دهند؛ مثلاً کلمات مرتبط با یک حوزهٔ علمی یا خبری.</li></ul>
+<h3 id="۴-۲-خاصیت-قیاس-پذیری-خطی" dir="rtl" lang="fa">۴.۲. خاصیت قیاس‌پذیری خطی</h3>
+<p dir="rtl" lang="fa">یکی از شگفت‌انگیزترین خواص بردارهای متراکم الگوریتم‌هایی مانند Word2Vec و GloVe، برقراری روابط هندسی خطی در فضای برداری است. فاصله و جهت بردارها روابط معنایی واقعی را بازنمایی می‌کنند:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">v<sub><span class="m-text">King</span></sub> - v<sub><span class="m-text">Man</span></sub> + v<sub><span class="m-text">Woman</span></sub> ≈ v<sub><span class="m-text">Queen</span></sub></span></div></div>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">v<sub><span class="m-text">Paris</span></sub> - v<sub><span class="m-text">France</span></sub> + v<sub><span class="m-text">Italy</span></sub> ≈ v<sub><span class="m-text">Rome</span></sub></span></div></div>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">v<sub><span class="m-text">Apple</span></sub> - v<sub><span class="m-text">Tree</span></sub> + v<sub><span class="m-text">Grape</span></sub> ≈ v<sub><span class="m-text">Vine</span></sub></span></div></div>
+<h3 id="۴-۳-آزمون-های-ارزیابی-قیاسی" dir="rtl" lang="fa">۴.۳. آزمون‌های ارزیابی قیاسی</h3>
+<p dir="rtl" lang="fa">برای سنجش کیفیت بردارهای امبدینگ از مجموعه‌داده‌های استاندارد آزمون قیاس استفاده می‌شود:</p>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>Google Analogy Test Set:</strong> آزمون استاندارد ارائه‌شده توسط گوگل برای زبان انگلیسی.</li><li dir="rtl" lang="fa"><strong>Farsi Analogy Test Set (FATH):</strong> مجموعه آزمون قیاس فارسی که در آزمایشگاه پردازش زبان طبیعی دانشگاه شهید بهشتی (استاد شمس‌فرد و همکاران) برای ارزیابی بردارهای فارسی طراحی شده است.</li></ul>
+<h3 id="۴-۴-ردیابی-تغییرات-معنایی-در-طول-زمان" dir="rtl" lang="fa">۴.۴. ردیابی تغییرات معنایی در طول زمان</h3>
+<p dir="rtl" lang="fa">با آموزش بردارهای امبدینگ روی متون و پیکره‌های متعلق به ادوار مختلف تاریخی (مثلاً دههٔ ۱۹۵۰، ۱۹۹۰ و ۲۰۲۰) می‌توان تغییرات معنایی کلمات (Semantic Shift) را ردیابی کرد:</p>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>Cool:</strong> در گذشته صرفاً به معنای خنک (کم‌دما) بود، اما به مرور زمان بردار آن به کلماتی مانند جذاب، باحال و عالی نزدیک شد.</li><li dir="rtl" lang="fa"><strong>Core:</strong> از معنای هستهٔ میوه به معنای هستهٔ رایانه‌ای و پردازشی تغییر جا داد.</li><li dir="rtl" lang="fa">در بحث کلاس، کلماتی مانند «کثیف» یا «کوه» نیز به‌عنوان نمونه‌های فارسی تغییر بار معنایی یا کاربرد متنی در طول زمان مطرح شدند.</li></ul>
+<h3 id="۴-۵-بایاس-الگوریتمیک-و-فرهنگی" dir="rtl" lang="fa">۴.۵. بایاس الگوریتمیک و فرهنگی</h3>
+<p dir="rtl" lang="fa">بردارهای امبدینگ تمام سوگیری‌های موجود در داده‌های آموزشی (Training Data) را جذب می‌کنند:</p>
+<ul dir="auto"><li dir="auto"><strong>بایاس جنسیتی (Gender Bias):</strong> در داده‌های آموزش‌دیدهٔ قدیمی‌تر، رابطهٔ <span class="math">v<sub><span class="m-text">Doctor</span></sub> - v<sub><span class="m-text">Father</span></sub> + v<sub><span class="m-text">Mother</span></sub></span> ممکن است به بردار <span class="math">v<sub><span class="m-text">Nurse</span></sub></span> برسد؛ یا <span class="math">v<sub><span class="m-text">Man</span></sub></span> به Computer Programmer و <span class="math">v<sub><span class="m-text">Woman</span></sub></span> به Homemaker نزدیک شود.</li><li dir="rtl" lang="fa"><strong>علت بایاس:</strong> سوگیری منطبق بر آمار تاریخی پیکره‌ها و نابرابری‌های متنی موجود در متون آموزشی است.</li><li dir="rtl" lang="fa"><strong>دی‌بایاس‌سازی (Debiasing):</strong> تکنیک‌هایی که با اعمال قیود هندسی و دستکاری فضا، سوگیری‌های جنسیتی، نژادی یا مذهبی را از بردارها حذف می‌کنند تا مدل رفتاری عادلانه (Fair) داشته باشد.</li></ul>
+<div class="callout callout--warning"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.8 19.2A1.2 1.2 0 0 0 3.9 21h16.2a1.2 1.2 0 0 0 1.1-1.8L12 3Z"/><path d="M12 9v5"/><circle cx="12" cy="17.4" r=".8" fill="currentColor" stroke="none"/></svg></span><span>بردار آینهٔ داده است، نه حقیقت</span><span class="co-label">Caution</span></div><div class="callout-body"><p dir="rtl" lang="fa">بایاس در بردارها نقص الگوریتم به‌تنهایی نیست؛ بازتاب آمار موجود در پیکره است. بنابراین ارزیابی اخلاقی و دی‌بایاس‌سازی باید هم در انتخاب داده و هم در پس‌پردازش بردارها انجام شود.</p></div></div>
+<h3 id="۴-۶-محدودیت-اصلی-بردارهای-ایستا" dir="rtl" lang="fa">۴.۶. محدودیت اصلی بردارهای ایستا</h3>
+<p dir="rtl" lang="fa">بردارهای ایستا (مانند Word2Vec، GloVe و FastText) برای هر صورت واژه (Word Form) دقیقاً یک بردار ثابت اختصاص می‌دهند و نمی‌توانند حس‌های مختلف معنایی (Senses) یک کلمه را در بافت‌های گوناگون تفکیک کنند.</p>
+<ul dir="auto"><li dir="rtl" lang="fa">برای نمونه، واژهٔ «شانه» چه در عبارت «شانهٔ سر» و چه در «شانهٔ تخم‌مرغ» یا «شانهٔ جاده»، بردار یکسان و میانگین‌شده‌ای دریافت می‌کند.</li><li dir="rtl" lang="fa">حل این مشکل نیازمند بردارهای بافت‌مند (Contextualized Embeddings) است که در مدل‌های مبتنی بر ترنسفورمر (BERT، GPT) ارائه می‌شوند.</li></ul>
+<h2 id="۵-مرور-و-بسط-شبکه-های-عصبی-برگشتی-recurrent-neural-networks" dir="rtl" lang="fa">۵. مرور و بسط شبکه‌های عصبی برگشتی<span class="h-en" dir="ltr">Recurrent Neural Networks</span></h2>
+<p dir="rtl" lang="fa">در جلسهٔ هشتم شبکه‌های عصبی برگشتی معرفی شدند؛ این بخش همان مفاهیم را مرور می‌کند و بر الگوهای کاربردی، Teacher Forcing و محدودیت‌های آموزش تأکید دارد.</p>
+<h3 id="۵-۱-نیاز-به-شبکه-های-برگشتی" dir="rtl" lang="fa">۵.۱. نیاز به شبکه‌های برگشتی</h3>
+<p dir="rtl" lang="fa">شبکه‌های عصبی پیش‌خور (Feedforward Neural Networks) ورودی‌هایی با طول ثابت می‌پذیرند و اطلاعات گام‌های قبلی را به یاد نمی‌آورند. اما زبان طبیعی ماهیتی توالی‌محور (Sequential) دارد و معنای هر کلمه به کلمات پیشین وابسته است.</p>
+<h3 id="۵-۲-ساختار-و-ریاضیات-rnn" dir="rtl" lang="fa">۵.۲. ساختار و ریاضیات RNN</h3>
+<p dir="rtl" lang="fa">در شبکهٔ عصبی برگشتی، لایهٔ پنهان در هر گام زمانی <span class="math">t</span> علاوه بر ورودی جاری <span class="math">x<sub>t</sub></span>، بردار وضعیت پنهان گام قبلی <span class="math">h<sub>t-1</sub></span> را نیز دریافت می‌کند:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">h<sub>t</sub> = f(W<sub>h</sub> · h<sub>t-1</sub> + W<sub>x</sub> · x<sub>t</sub> + b<sub>h</sub>)</span></div></div>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">y<sub>t</sub> = g(W<sub>y</sub> · h<sub>t</sub> + b<sub>y</sub>)</span></div></div>
+<p dir="rtl" lang="fa">که در آن:</p>
+<ul dir="auto"><li dir="rtl" lang="fa"><span class="math">x<sub>t</sub></span>: بردار ورودی در گام زمانی <span class="math">t</span> (مثلاً بردار امبدینگ کلمهٔ جاری).</li><li dir="rtl" lang="fa"><span class="math">h<sub>t-1</sub></span>: بردار وضعیت پنهان گام قبل که حافظه و خلاصهٔ تاریخچهٔ گذشته را نگه می‌دارد.</li><li dir="rtl" lang="fa"><span class="math">W<sub>x</sub></span> و <span class="math">W<sub>h</sub></span> و <span class="math">W<sub>y</sub></span>: ماتریس‌های وزنی مشترک در تمام گام‌های زمانی (Weight Sharing).</li><li dir="rtl" lang="fa"><span class="math">f</span> و <span class="math">g</span>: توابع فعال‌سازی (مانند <span class="math"><span class="m-text">tanh</span></span> یا ReLU برای لایهٔ پنهان و Softmax برای خروجی).</li></ul>
+<div class="callout callout--note"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span>اشتراک وزن در زمان</span><span class="co-label">Note</span></div><div class="callout-body"><p dir="rtl" lang="fa">ماتریس‌های وزن در همهٔ گام‌های زمانی یکسان‌اند. به همین دلیل RNN می‌تواند توالی‌هایی با طول متغیر را پردازش کند و تعداد پارامترها مستقل از طول توالی باقی می‌ماند.</p></div></div>
+<h3 id="۵-۳-الگوهای-اصلی-کاربرد-rnn" dir="rtl" lang="fa">۵.۳. الگوهای اصلی کاربرد RNN</h3>
+<ol dir="auto"><li dir="rtl" lang="fa"><strong>برچسب‌زنی توالی (Sequence Labeling):</strong> برای هر توکن ورودی در گام <span class="math">t</span> یک برچسب در خروجی <span class="math">y<sub>t</sub></span> تولید می‌شود؛ مانند POS Tagging یا NER.</li><li dir="rtl" lang="fa"><strong>طبقه‌بندی توالی (Sequence Classification):</strong> کل توالی پردازش شده و تنها خروجی آخرین گام زمانی (<span class="math">h<sub>T</sub></span>) برای تصمیم‌گیری و طبقه‌بندی کل متن استفاده می‌شود؛ مانند تحلیل احساسات یا تشخیص موضوع.</li><li dir="rtl" lang="fa"><strong>مدل‌سازی زبانی و تولید خودبازگشتی (Autoregressive Generation):</strong> شبکه کلمهٔ بعدی را بر اساس کلمات قبلی پیش‌بینی می‌کند و خروجی مرحلهٔ قبل را به‌عنوان ورودی مرحلهٔ بعد دریافت می‌کند.</li></ol>
+<h3 id="۵-۴-تکنیک-teacher-forcing" dir="auto">۵.۴. تکنیک Teacher Forcing</h3>
+<p dir="rtl" lang="fa">در آموزش شبکه‌های برگشتی تولیدی (Language Generation)، اگر مدل در گام <span class="math">t</span> کلمه‌ای را اشتباه پیش‌بینی کند، تغذیهٔ همان خروجی نادرست به گام <span class="math">t+1</span> موجب انحراف شدید آموزش می‌شود.</p>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>Teacher Forcing:</strong> در طول آموزش، فارغ از اینکه مدل چه کلمه‌ای را در خروجی <span class="math">y<sub>t</sub></span> پیش‌بینی کرده است، کلمهٔ واقعی و درست پیکره (Ground Truth) به‌عنوان ورودی <span class="math">x<sub>t+1</sub></span> به گام بعدی تزریق می‌شود.</li><li dir="rtl" lang="fa">این تکنیک فقط مربوط به مرحلهٔ آموزش (Training) است و در مرحلهٔ آزمون (Inference / Testing) استفاده نمی‌شود.</li></ul>
+<div class="callout callout--warning"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.8 19.2A1.2 1.2 0 0 0 3.9 21h16.2a1.2 1.2 0 0 0 1.1-1.8L12 3Z"/><path d="M12 9v5"/><circle cx="12" cy="17.4" r=".8" fill="currentColor" stroke="none"/></svg></span><span>هزینهٔ Teacher Forcing در آزمون</span><span class="co-label">Caution</span></div><div class="callout-body"><p dir="rtl" lang="fa">در زمان آزمون دسترسی به پاسخ درست نداریم؛ بنابراین مدل باید خروجی خودش را به گام بعد بدهد. این اختلاف میان آموزش و آزمون (Exposure Bias) می‌تواند باعث انباشت خطا در تولیدهای طولانی شود.</p></div></div>
+<h3 id="۵-۵-چالش-ها-و-محدودیت-های-rnn" dir="rtl" lang="fa">۵.۵. چالش‌ها و محدودیت‌های RNN</h3>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>گرادیان محو شونده (Vanishing Gradient):</strong> در توالی‌های طولانی، گرادیان‌های انتشار یافته به عقب تضعیف می‌شوند و تأثیر کلمات ابتدایی در تصمیم‌گیری‌های پایانی محو می‌شود.</li><li dir="rtl" lang="fa"><strong>عدم پردازش موازی گام‌های زمانی (Lack of Parallelization):</strong> چون گام <span class="math">t</span> به وضعیت پنهان <span class="math">h<sub>t-1</sub></span> وابسته است، گام‌های زمانی یک توالی را نمی‌توان به‌صورت موازی روی پردازنده‌های گرافیکی (GPU) پردازش کرد؛ برخلاف ترنسفورمرها که همهٔ موقعیت‌ها را هم‌زمان می‌بینند. البته چند توالی مستقل (Batch) را می‌توان هم‌زمان روی GPU پردازش کرد.</li></ul>
+<h2 id="۶-پرسش-و-پاسخ-های-کلاس-class-q-a" dir="rtl" lang="fa">۶. پرسش و پاسخ‌های کلاس<span class="h-en" dir="ltr">Class Q&amp;A</span></h2>
+<div class="qa-list">
+<details class="qa"><summary><span>در مدل Word2Vec چرا ابعاد بردارهای متراکم را روی ۱۰۰ یا ۳۰۰ تنظیم می‌کنیم و این بعد بر چه اساسی انتخاب می‌شود؟</span></summary><div class="qa-a" dir="rtl" lang="fa">بعد بردار (<span class="math">d</span>) مانند یک هایپرپارامتر تنظیم می‌شود. اندازهٔ آن به حجم پیکرهٔ آموزشی، اندازهٔ واژگان و ماهیت مسئله بستگی دارد. در کارهای عملی معمولاً ۱۰۰، ۳۰۰ یا ۵۰۰ انتخاب می‌شود. بعد خیلی بزرگ بار محاسباتی را بالا می‌برد و بعد خیلی کوچک توان گنجایش اطلاعات معنایی را کاهش می‌دهد. بهترین بعد با ارزیابی روی دادگان اعتبارسنجی (Validation Set) تعیین می‌شود.</div></details>
+<details class="qa"><summary><span>از بین دو ماتریس وزنی لایهٔ ورودی (<span class="math">W</span>) و لایهٔ خروجی (<span class="math">W&#x27;</span>) در شبکهٔ Word2Vec، کدام یک به‌عنوان بردار امبدینگ کلمات انتخاب می‌شود؟</span></summary><div class="qa-a" dir="rtl" lang="fa">هر دو ماتریس پتانسیل استفاده به‌عنوان بردار امبدینگ را دارند. ماتریس <span class="math">W</span> ابعاد <span class="math">|V| × d</span> دارد و سطرهایش مستقیماً بردار کلمات‌اند. ماتریس <span class="math">W&#x27;</span> نیز ستون‌های <span class="math">d</span>-بعدی متناظر با کلمات دارد. در اکثر پیاده‌سازی‌ها از ماتریس ورودی <span class="math">W</span> استفاده می‌شود، اما برخی معماری‌ها میانگین این دو ماتریس را نیز برمی‌دارند.</div></details>
+<details class="qa"><summary><span>در روش نمونه‌برداری منفی، کلمات منفی چگونه انتخاب می‌شوند؟</span></summary><div class="qa-a" dir="rtl" lang="fa">کلمات مثبت از روی همسایگی‌های واقعی کلمهٔ هدف در پیکرهٔ متنی استخراج می‌شوند. کلمات منفی از توزیع فراوانی واژگان (Unigram به توان ۰٫۷۵) نمونه‌برداری می‌شوند و معمولاً کلماتی‌اند که در پنجرهٔ همسایگی کلمهٔ هدف حضور نداشته‌اند؛ چون نمونه‌برداری تصادفی است، ممکن است گاهی یک همسایهٔ واقعی هم به‌عنوان منفی انتخاب شود. نرخ نمونه‌برداری منفی (<span class="math">k</span>) معمولاً در پیکره‌های بزرگ ۲ تا ۵ نمونهٔ منفی به ازای هر نمونهٔ مثبت است.</div></details>
+<details class="qa"><summary><span>تفاوت پنجرهٔ بافت کوچک و بزرگ در استخراج بردارها چیست؟</span></summary><div class="qa-a" dir="rtl" lang="fa">اگر پنجره کوچک باشد (مثلاً ۲ کلمه)، بردارها بیشتر شباهت‌های نحوی و ساختاری (Syntactic) کلمات را یاد می‌گیرند؛ مانند نقش‌های دستوری مشابه. اگر پنجره بزرگ‌تر باشد (مثلاً ۵ تا ۱۰ کلمه)، بردارها شباهت‌های معنایی و موضوعی (Semantic / Topical) را جذب می‌کنند.</div></details>
+<details class="qa"><summary><span>چرا بردارهای Word2Vec را امبدینگ ایستا (Static) می‌نامند؟</span></summary><div class="qa-a" dir="rtl" lang="fa">زیرا این الگوریتم برای هر صورت واژه (Word Form) فقط یک بردار یکتا تولید می‌کند. اگر کلمه‌ای چند معنی مختلف داشته باشد (مانند «شانه»)، بردار تولیدشده میانگینی از تمام کاربردهای آن کلمه در پیکره خواهد بود و بر اساس بافت جمله تغییر نمی‌کند.</div></details>
+<details class="qa"><summary><span>تکنیک Teacher Forcing در شبکه‌های عصبی برگشتی چیست و چه زمانی استفاده می‌شود؟</span></summary><div class="qa-a" dir="rtl" lang="fa">در زمان آموزش شبکه‌های برگشتی برای تولید متن، به‌جای دادن خروجی پیش‌بینی‌شدهٔ گام قبل که ممکن است اشتباه باشد به ورودی گام بعد، ورودی واقعی پیکره (Ground Truth) مستقیماً وارد می‌شود. این کار آموزش را تثبیت و تسریع می‌کند. این تکنیک فقط در زمان آموزش کاربرد دارد و در زمان آزمون استفاده نمی‌شود.</div></details>
+</div>
+<h2 id="۷-واژه-نامه-glossary" dir="rtl" lang="fa">۷. واژه‌نامه<span class="h-en" dir="ltr">Glossary</span></h2>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">فارسی</th><th dir="ltr" lang="en">English</th><th dir="rtl" lang="fa">توضیح کوتاه</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">امبدینگ متراکم کلمه</td><td dir="ltr" lang="en">Dense Word Embedding</td><td dir="rtl" lang="fa">بازنمایی کلمات در بردارهای کم‌بعد با مقادیر اعشاری پیوسته</td></tr><tr><td dir="rtl" lang="fa">بردار پراکنده</td><td dir="ltr" lang="en">Sparse Vector</td><td dir="rtl" lang="fa">بردار بلند با ابعاد اندازهٔ واژگان که اکثر درایه‌هایش صفر است</td></tr><tr><td dir="rtl" lang="fa">کیسه‌کلمات پیوسته</td><td dir="ltr" lang="en">Continuous Bag-of-Words (CBOW)</td><td dir="rtl" lang="fa">معماری Word2Vec برای پیش‌بینی کلمهٔ هدف از روی کلمات بافت</td></tr><tr><td dir="rtl" lang="fa">اسکیپ‌گرام</td><td dir="ltr" lang="en">Skip-gram</td><td dir="rtl" lang="fa">معماری Word2Vec برای پیش‌بینی کلمات بافت از روی کلمهٔ هدف</td></tr><tr><td dir="rtl" lang="fa">نمونه‌برداری منفی</td><td dir="ltr" lang="en">Negative Sampling (SGNS)</td><td dir="rtl" lang="fa">تبدیل پیش‌بینی چندکلاسه به رگرسیون لوجستیک دوتایی برای تسریع آموزش</td></tr><tr><td dir="rtl" lang="fa">اندازهٔ پنجرهٔ بافت</td><td dir="ltr" lang="en">Context Window Size</td><td dir="rtl" lang="fa">تعداد کلمات قبل و بعد کلمهٔ هدف که همسایه شمرده می‌شوند</td></tr><tr><td dir="rtl" lang="fa">خاصیت قیاس‌پذیری</td><td dir="ltr" lang="en">Analogy Property</td><td dir="rtl" lang="fa">برقراری روابط هندسی خطی میان بردارهای معنایی</td></tr><tr><td dir="rtl" lang="fa">جابه‌جایی معنایی</td><td dir="ltr" lang="en">Semantic Shift</td><td dir="rtl" lang="fa">تغییر بار معنایی یا کاربرد کلمات در طول زمان</td></tr><tr><td dir="rtl" lang="fa">سوگیری الگوریتمیک</td><td dir="ltr" lang="en">Algorithmic Bias</td><td dir="rtl" lang="fa">جذب سوگیری‌های جنسیتی، اجتماعی یا فرهنگی داده‌های آموزشی</td></tr><tr><td dir="rtl" lang="fa">امبدینگ ایستا</td><td dir="ltr" lang="en">Static Embedding</td><td dir="rtl" lang="fa">اختصاص بردار ثابت به هر صورت واژه بدون توجه به بافت جمله</td></tr><tr><td dir="rtl" lang="fa">امبدینگ بافت‌مند</td><td dir="ltr" lang="en">Contextualized Embedding</td><td dir="rtl" lang="fa">تولید بردار متغیر برای کلمه بر اساس جمله و بافت آن</td></tr><tr><td dir="rtl" lang="fa">شبکهٔ عصبی برگشتی</td><td dir="ltr" lang="en">Recurrent Neural Network (RNN)</td><td dir="rtl" lang="fa">معماری شبکهٔ عصبی با وضعیت پنهان برای پردازش دادهٔ توالی‌محور</td></tr><tr><td dir="rtl" lang="fa">وضعیت پنهان</td><td dir="ltr" lang="en">Hidden State (<span class="math">h<sub>t</sub></span>)</td><td dir="rtl" lang="fa">بردار حافظهٔ RNN که اطلاعات گام‌های گذشته را خلاصه می‌کند</td></tr><tr><td dir="rtl" lang="fa">اجبار معلم</td><td dir="ltr" lang="en">Teacher Forcing</td><td dir="rtl" lang="fa">تزریق کلمهٔ واقعی پیکره به گام بعدی در آموزش RNN</td></tr><tr><td dir="rtl" lang="fa">گرادیان محو شونده</td><td dir="ltr" lang="en">Vanishing Gradient</td><td dir="rtl" lang="fa">کاهش شدید گرادیان‌ها در توالی‌های طولانی شبکه‌های برگشتی</td></tr><tr><td dir="rtl" lang="fa">اشتراک وزن</td><td dir="ltr" lang="en">Weight Sharing</td><td dir="rtl" lang="fa">استفاده از ماتریس‌های وزن یکسان در همهٔ گام‌های زمانی</td></tr></tbody></table></div>
+      </div>
+
+      <div class="session-foot-note">
+        این صفحه یادداشت مطالعاتی دانشجویان بر اساس جلسهٔ کلاس است و جایگزین اعلام‌های رسمی استاد نیست.
+        منبع اصلی درس: <span dir="ltr">Jurafsky &amp; Martin, Speech and Language Processing (3rd ed. draft)</span>.
+        برای اصلاح یا تکمیل یادداشت‌ها، از طریق مخزن گیت‌هاب اقدام کنید.
+      </div>
+
+      <nav class="session-nav" aria-label="ناوبری جلسات">
+        <a class="prev" href="session-09.html"><span class="sn-label">جلسهٔ قبل</span><span class="sn-title">جلسه ۰۹ — معناشناسی، وردنت و بردارهای کلمات</span></a>
+        
+      </nav>
+    </article>
+
+    <aside class="toc" data-toc aria-label="فهرست مطالب">
+      <div class="toc-title">در این صفحه</div>
+      <ol><li><a href="#۱-از-بردارهای-پراکنده-به-بردارهای-متراکم-from-sparse-to-dense-embeddings">۱. از بردارهای پراکنده به بردارهای متراکم</a></li>
+<li class="toc-sub"><a href="#۱-۱-چالش-های-بردارهای-پراکنده">۱.۱. چالش‌های بردارهای پراکنده</a></li>
+<li class="toc-sub"><a href="#۱-۲-مزایای-بردارهای-متراکم-و-کوتاه">۱.۲. مزایای بردارهای متراکم و کوتاه</a></li>
+<li><a href="#۲-مدل-word2vec-cbow-و-skip-gram-word2vec-architectures">۲. مدل Word2Vec: CBOW و Skip-gram</a></li>
+<li class="toc-sub"><a href="#۲-۱-چارچوب-عمومی-شبکه">۲.۱. چارچوب عمومی شبکه</a></li>
+<li class="toc-sub"><a href="#۲-۲-معماری-cbow">۲.۲. معماری CBOW</a></li>
+<li class="toc-sub"><a href="#۲-۳-معماری-skip-gram">۲.۳. معماری Skip-gram</a></li>
+<li class="toc-sub"><a href="#۲-۴-استخراج-بردارهای-امبدینگ-از-ماتریس-های-وزن">۲.۴. استخراج بردارهای امبدینگ از ماتریس‌های وزن</a></li>
+<li><a href="#۳-نمونه-برداری-منفی-negative-sampling-sgns">۳. نمونه‌برداری منفی</a></li>
+<li class="toc-sub"><a href="#۳-۱-چالش-محاسباتی-softmax">۳.۱. چالش محاسباتی Softmax</a></li>
+<li class="toc-sub"><a href="#۳-۲-ایده-اصلی">۳.۲. ایدهٔ اصلی</a></li>
+<li class="toc-sub"><a href="#۳-۳-ساخت-نمونه-های-مثبت-و-منفی">۳.۳. ساخت نمونه‌های مثبت و منفی</a></li>
+<li class="toc-sub"><a href="#۳-۴-تابع-هدف-ریاضی">۳.۴. تابع هدف ریاضی</a></li>
+<li><a href="#۴-پارامترها-و-تحلیل-بردارهای-ایستا-parameters-static-embeddings">۴. پارامترها و تحلیل بردارهای ایستا</a></li>
+<li class="toc-sub"><a href="#۴-۱-تأثیر-اندازه-پنجره-بافت">۴.۱. تأثیر اندازهٔ پنجرهٔ بافت</a></li>
+<li class="toc-sub"><a href="#۴-۲-خاصیت-قیاس-پذیری-خطی">۴.۲. خاصیت قیاس‌پذیری خطی</a></li>
+<li class="toc-sub"><a href="#۴-۳-آزمون-های-ارزیابی-قیاسی">۴.۳. آزمون‌های ارزیابی قیاسی</a></li>
+<li class="toc-sub"><a href="#۴-۴-ردیابی-تغییرات-معنایی-در-طول-زمان">۴.۴. ردیابی تغییرات معنایی در طول زمان</a></li>
+<li class="toc-sub"><a href="#۴-۵-بایاس-الگوریتمیک-و-فرهنگی">۴.۵. بایاس الگوریتمیک و فرهنگی</a></li>
+<li class="toc-sub"><a href="#۴-۶-محدودیت-اصلی-بردارهای-ایستا">۴.۶. محدودیت اصلی بردارهای ایستا</a></li>
+<li><a href="#۵-مرور-و-بسط-شبکه-های-عصبی-برگشتی-recurrent-neural-networks">۵. مرور و بسط شبکه‌های عصبی برگشتی</a></li>
+<li class="toc-sub"><a href="#۵-۱-نیاز-به-شبکه-های-برگشتی">۵.۱. نیاز به شبکه‌های برگشتی</a></li>
+<li class="toc-sub"><a href="#۵-۲-ساختار-و-ریاضیات-rnn">۵.۲. ساختار و ریاضیات RNN</a></li>
+<li class="toc-sub"><a href="#۵-۳-الگوهای-اصلی-کاربرد-rnn">۵.۳. الگوهای اصلی کاربرد RNN</a></li>
+<li class="toc-sub"><a href="#۵-۴-تکنیک-teacher-forcing">۵.۴. تکنیک Teacher Forcing</a></li>
+<li class="toc-sub"><a href="#۵-۵-چالش-ها-و-محدودیت-های-rnn">۵.۵. چالش‌ها و محدودیت‌های RNN</a></li>
+<li><a href="#۶-پرسش-و-پاسخ-های-کلاس-class-q-a">۶. پرسش و پاسخ‌های کلاس</a></li>
+<li><a href="#۷-واژه-نامه-glossary">۷. واژه‌نامه</a></li></ol>
+    </aside>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-brand" style="margin-bottom:14px">
+      <span class="brand-logo" aria-hidden="true"><img src="../assets/img/sbu-logo.svg" alt=""></span>
+      <span><strong>پردازش زبان‌های طبیعی</strong><span>NLP · SBU</span></span>
+    </div>
+    <div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0">
+      <span>© <span data-year>2026</span> — پردازش زبان‌های طبیعی · دانشگاه شهید بهشتی</span>
+      <span class="mono">NLP · SBU</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

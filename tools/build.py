@@ -115,6 +115,7 @@ MATH_CMDS = {
     "\\min": '<span class="m-text">min</span>',
     "\\max": '<span class="m-text">max</span>',
     "\\log": '<span class="m-text">log</span>',
+    "\\exp": '<span class="m-text">exp</span>',
     "\\tanh": '<span class="m-text">tanh</span>',
     "\\sigma": "σ",
     "\\partial": "∂",
