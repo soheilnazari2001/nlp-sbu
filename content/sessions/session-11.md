@@ -56,9 +56,8 @@ $\text{Sim}_{\text{graph}}(w_i, w_j) = \frac{1}{d(w_i, w_j) + 1}$
 - **علیت (Causality):** رابطهٔ علت و معلولی. Entailment معکوس Causality نیست؛ مثلاً «دویدن» باعث «نفس‌نفس زدن» می‌شود، اما «نفس‌نفس زدن» مستلزم «دویدن» نیست، چون می‌تواند ناشی از اضطراب باشد.
 
 ::: warning دام رایج: Entailment ≠ معکوس Causality
-دویدن → نفس‌نفس زدن (علیت) برقرار است، اما نفس‌نفس زدن → دویدن (استلزام) برقرار نیست. پیش‌نیاز، علیت و استلزام سه رابطهٔ متفاوت‌اند.
+دویدن ⇒ نفس‌نفس زدن (علیت) برقرار است، اما نفس‌نفس زدن ⇒ دویدن (استلزام) برقرار نیست. پیش‌نیاز، علیت و استلزام سه رابطهٔ متفاوت‌اند.
 :::
-
 
 ## ۲. تفکیک کلمه و معنا | Word vs. Sense
 
@@ -89,7 +88,6 @@ $\hat{s} = \arg\max_{s \in \text{Senses}(w)} \text{Overlap}(\text{Gloss}(s), \te
 
 کلمات بافت جمله با کلمات تعریف متنی (Gloss) هر معنا مقایسه می‌شوند و معنایی با بیشترین هم‌پوشانی واژگانی انتخاب می‌شود.
 
-
 ## ۳. مدل‌های توالی حافظه‌دار: LSTM و GRU | Memory-based Sequence Models
 
 ### ۳.۱. چالش ناپدید شدن گرادیان
@@ -103,154 +101,102 @@ $\hat{s} = \arg\max_{s \in \text{Senses}(w)} \text{Overlap}(\text{Gloss}(s), \te
 پنج معادلهٔ این شبکه در یک بلوک، به ترتیب گام‌ها، کنار هم آمده است:
 
 ```math
-== گام ۱ — گیت فراموشی (Forget Gate)
+== گام ۱ — گیت فراموشی (Forget Gate): چه بخشی از حافظه دور ریخته شود
 f_t = \sigma(W_f \cdot [h_{t-1}, x_t] + b_f)
-== گام ۲ — گیت ورودی (Input Gate)
+== گام ۲ — گیت ورودی (Input Gate): چه اطلاعات جدیدی ثبت شود
 i_t = \sigma(W_i \cdot [h_{t-1}, x_t] + b_i)
-== گام ۲ — مقدار نامزد
+== گام ۲ — مقدار نامزد (Candidate): محتوای پیشنهادی سلول
 \hatC_t = \tanh(W_c \cdot [h_{t-1}, x_t] + b_c)
-== گام ۳ — به‌روزرسانی حالت سلول
+== گام ۳ — به‌روزرسانی حالت سلول (Cell State)
 C_t = f_t \odot C_{t-1} + i_t \odot \hatC_t
-== گام ۴ — گیت خروجی و حالت مخفی
-o_t = \sigma(W_o \cdot [h_{t-1}, x_t] + b_o)
-h_t = o_t \odot \tanh(C_t)
-```
-
-```math
-== گام ۱: گیت فراموشی (Forget Gate)
-f_t = \sigma(W_f \cdot [h_{t-1}, x_t] + b_f)
-```
-
-**گام ۲ — گیت ورودی (Input Gate) و مقدار نامزد:** تعیین می‌کند چه اطلاعات جدیدی ذخیره شود:
-
-```math
-== گام ۲: گیت ورودی و مقدار نامزد
-i_t = \sigma(W_i \cdot [h_{t-1}, x_t] + b_i)
-\hatC_t = \tanh(W_c \cdot [h_{t-1}, x_t] + b_c)
-```
-
-**گام ۳ — به‌روزرسانی حالت سلول (Cell State):**
-
-```math
-== گام ۳: به‌روزرسانی حالت سلول
-C_t = f_t \odot C_{t-1} + i_t \odot \hatC_t
-```
-
-**گام ۴ — گیت خروجی (Output Gate) و حالت مخفی جدید:**
-
-```math
-== گام ۴: گیت خروجی و حالت مخفی جدید
+== گام ۴ — گیت خروجی (Output Gate) و حالت مخفی جدید
 o_t = \sigma(W_o \cdot [h_{t-1}, x_t] + b_o)
 h_t = o_t \odot \tanh(C_t)
 ```
 
 ```svg
-<svg viewBox="0 0 760 420" fill="none" aria-hidden="true">
+<svg viewBox="0 0 900 480" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
   <defs>
-    <marker id="lstm-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0 8 4 0 8z" fill="currentColor"/>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,1 L10,5 L0,9 Z" fill="currentColor" stroke="none"/>
     </marker>
   </defs>
 
-  <!-- caption + terminals -->
-  <g font-family="Vazirmatn, sans-serif" text-anchor="middle" fill="currentColor">
-    <text x="380" y="20" font-size="12.5" font-weight="600">LSTM — یک گام زمانی (t)</text>
-    <text x="58" y="108" font-size="11" text-anchor="end">C(t−1)</text>
-    <text x="720" y="108" font-size="11">C(t)</text>
-    <text x="58" y="338" font-size="11" text-anchor="end">h(t−1)</text>
-    <text x="720" y="338" font-size="11">h(t)</text>
-    <text x="380" y="412" font-size="11">x(t)</text>
+  <!-- ===== cell line C(t-1) -> C(t) ===== -->
+  <line x1="60" y1="110" x2="151" y2="110" marker-end="url(#ah)"/>
+  <line x1="189" y1="110" x2="321" y2="110"/>
+  <line x1="359" y1="110" x2="661" y2="110"/>
+  <line x1="735" y1="110" x2="780" y2="110" marker-end="url(#ah)"/>
+  <line x1="699" y1="110" x2="735" y2="110"/>
+  <circle cx="170" cy="110" r="15"/>
+  <circle cx="340" cy="110" r="15"/>
+  <circle cx="680" cy="110" r="15"/>
+  <text x="170" y="115.3" text-anchor="middle" font-size="15" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">×</text>
+  <text x="340" y="116" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">+</text>
+  <text x="680" y="115.3" text-anchor="middle" font-size="15" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">×</text>
+
+  <!-- ===== gate-to-cell-line verticals ===== -->
+  <line x1="170" y1="250" x2="170" y2="129" marker-end="url(#ah)"/>
+  <line x1="340" y1="250" x2="340" y2="129" marker-end="url(#ah)"/>
+  <line x1="680" y1="250" x2="680" y2="129" marker-end="url(#ah)"/>
+  <polyline points="510,250 510,215 355,215 355,129" marker-end="url(#ah)"/>
+
+  <!-- ===== tanh(C(t)) branch ===== -->
+  <line x1="600" y1="110" x2="600" y2="140"/>
+  <rect x="570" y="140" width="60" height="30" rx="4"/>
+  <text x="600" y="159.5" text-anchor="middle" font-size="10" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">tanh</text>
+  <line x1="630" y1="155" x2="661.5" y2="120" marker-end="url(#ah)"/>
+  <text x="560" y="155.3" text-anchor="end" font-size="9.5" opacity=".75" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">tanh(C(t))</text>
+
+  <!-- ===== h(t) exit ===== -->
+  <line x1="735" y1="110" x2="735" y2="122"/>
+  <circle cx="735" cy="110" r="2.5"/>
+  <text x="748" y="124" font-size="10.5" opacity=".8" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">h(t)</text>
+
+  <!-- ===== h(t-1) bus ===== -->
+  <line x1="80" y1="360" x2="740" y2="360"/>
+  <line x1="170" y1="360" x2="170" y2="296" stroke-dasharray="5 4" stroke-opacity=".55" stroke-width="1.3"/>
+  <line x1="340" y1="360" x2="340" y2="296" stroke-dasharray="5 4" stroke-opacity=".55" stroke-width="1.3"/>
+  <line x1="510" y1="360" x2="510" y2="296" stroke-dasharray="5 4" stroke-opacity=".55" stroke-width="1.3"/>
+  <line x1="680" y1="360" x2="680" y2="296" stroke-dasharray="5 4" stroke-opacity=".55" stroke-width="1.3"/>
+  <circle cx="170" cy="360" r="2.5"/><circle cx="340" cy="360" r="2.5"/><circle cx="510" cy="360" r="2.5"/><circle cx="680" cy="360" r="2.5"/>
+
+  <!-- ===== x(t) bus ===== -->
+  <line x1="380" y1="462" x2="380" y2="444" marker-end="url(#ah)"/>
+  <line x1="170" y1="440" x2="680" y2="440" stroke-dasharray="5 4" stroke-opacity=".55" stroke-width="1.3"/>
+  <polyline points="170,440 170,415 112,415 112,273" stroke-dasharray="5 4" stroke-opacity=".55" stroke-width="1.3" marker-end="url(#ah)"/>
+  <polyline points="340,440 340,415 282,415 282,273" stroke-dasharray="5 4" stroke-opacity=".55" stroke-width="1.3" marker-end="url(#ah)"/>
+  <polyline points="510,440 510,415 447,415 447,273" stroke-dasharray="5 4" stroke-opacity=".55" stroke-width="1.3" marker-end="url(#ah)"/>
+  <polyline points="680,440 680,415 622,415 622,273" stroke-dasharray="5 4" stroke-opacity=".55" stroke-width="1.3" marker-end="url(#ah)"/>
+  <circle cx="170" cy="440" r="2.5"/><circle cx="340" cy="440" r="2.5"/><circle cx="510" cy="440" r="2.5"/><circle cx="680" cy="440" r="2.5"/>
+
+  <!-- ===== gate boxes ===== -->
+  <rect x="110" y="250" width="120" height="42" rx="5" stroke-opacity=".6"/>
+  <rect x="280" y="250" width="120" height="42" rx="5" stroke-opacity=".6"/>
+  <rect x="445" y="250" width="130" height="42" rx="5" stroke-opacity=".6"/>
+  <rect x="620" y="250" width="120" height="42" rx="5" stroke-opacity=".6"/>
+
+  <!-- ===== labels (glyph text first, caption last) ===== -->
+  <text x="40" y="114" font-size="12" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">C(t−1)</text>
+  <text x="790" y="114" font-size="12" font-weight="600" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">C(t)</text>
+  <text x="790" y="94" font-size="12" font-weight="600" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">h(t)</text>
+  <text x="40" y="364" font-size="12" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">h(t−1)</text>
+  <text x="380" y="474" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">x(t)</text>
+  <text x="170" y="267" text-anchor="middle" font-size="9.5" opacity=".75" fill="currentColor" stroke="none">Forget</text>
+  <text x="170" y="282" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" stroke="none" font-family="Vazirmatn, sans-serif">σ</text>
+  <text x="340" y="267" text-anchor="middle" font-size="9.5" opacity=".75" fill="currentColor" stroke="none">Input</text>
+  <text x="340" y="282" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" stroke="none" font-family="Vazirmatn, sans-serif">σ</text>
+  <text x="510" y="267" text-anchor="middle" font-size="9.5" opacity=".75" fill="currentColor" stroke="none">Candidate</text>
+  <text x="510" y="282" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">tanh</text>
+  <text x="680" y="267" text-anchor="middle" font-size="9.5" opacity=".75" fill="currentColor" stroke="none">Output</text>
+  <text x="680" y="282" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" stroke="none" font-family="Vazirmatn, sans-serif">σ</text>
+
+  <!-- caption: last, LTR isolate -->
+  <g direction="ltr" style="unicode-bidi:isolate">
+    <text x="450" y="24" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor" stroke="none">LSTM — یک گام زمانی</text>
   </g>
-
-  <!-- ============ cell-state line, flow left -> right ============ -->
-  <!-- C(t-1) -> ×f -->
-  <line x1="64" y1="104" x2="268" y2="104" stroke="currentColor" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#lstm-arr)"/>
-  <!-- ×f -> + -->
-  <line x1="300" y1="104" x2="428" y2="104" stroke="currentColor" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#lstm-arr)"/>
-  <!-- + -> ×o -->
-  <line x1="460" y1="104" x2="616" y2="104" stroke="currentColor" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#lstm-arr)"/>
-  <!-- ×o -> C(t) -->
-  <line x1="648" y1="104" x2="712" y2="104" stroke="currentColor" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#lstm-arr)"/>
-
-  <!-- ============ operators ============ -->
-  <g fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-opacity=".55" stroke-width="1.3">
-    <circle cx="284" cy="104" r="16"/>
-    <circle cx="444" cy="104" r="16"/>
-    <circle cx="632" cy="104" r="16"/>
-  </g>
-  <g font-family="Vazirmatn, sans-serif" text-anchor="middle" fill="currentColor" font-size="13">
-    <text x="284" y="109">×</text>
-    <text x="444" y="109">+</text>
-    <text x="632" y="109">×</text>
-  </g>
-
-  <!-- ============ gate row ============ -->
-  <g fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-opacity=".55" stroke-width="1.3">
-    <rect x="208" y="176" width="96" height="38" rx="10"/>
-    <rect x="412" y="176" width="64" height="38" rx="10"/>
-    <rect x="540" y="176" width="88" height="38" rx="10"/>
-    <rect x="660" y="176" width="64" height="38" rx="10"/>
-  </g>
-  <g font-family="Vazirmatn, sans-serif" text-anchor="middle" fill="currentColor" font-size="10.5">
-    <text x="256" y="194" font-size="9" opacity=".7">Forget Gate</text>
-    <text x="256" y="205" font-weight="600">σ</text>
-    <text x="444" y="194" font-size="9" opacity=".7">Input Gate</text>
-    <text x="444" y="205" font-weight="600">σ</text>
-    <text x="584" y="194" font-size="9" opacity=".7">Candidate</text>
-    <text x="584" y="205" font-weight="600">tanh</text>
-    <text x="692" y="194" font-size="9" opacity=".7">Output Gate</text>
-    <text x="692" y="205" font-weight="600">σ</text>
-  </g>
-
-  <!-- ============ h(t-1) line, flow left -> right ============ -->
-  <line x1="64" y1="340" x2="712" y2="340" stroke="currentColor" stroke-opacity=".7" stroke-width="1.6" marker-end="url(#lstm-arr)"/>
-
-  <!-- h(t-1) taps up into every gate (dashed) -->
-  <g stroke="currentColor" stroke-opacity=".4" stroke-width="1.2" stroke-dasharray="4 4">
-    <line x1="256" y1="340" x2="256" y2="214"/>
-    <line x1="444" y1="340" x2="444" y2="214"/>
-    <line x1="584" y1="340" x2="584" y2="214"/>
-    <line x1="692" y1="340" x2="692" y2="214"/>
-  </g>
-
-  <!-- ============ x(t) fan into every gate ============ -->
-  <line x1="380" y1="402" x2="380" y2="378" stroke="currentColor" stroke-opacity=".6" stroke-width="1.5" marker-end="url(#lstm-arr)"/>
-  <circle cx="380" cy="378" r="2.6" fill="currentColor"/>
-  <g stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="3 3">
-    <line x1="380" y1="378" x2="256" y2="246"/>
-    <line x1="380" y1="378" x2="444" y2="246"/>
-    <line x1="380" y1="378" x2="584" y2="246"/>
-    <line x1="380" y1="378" x2="692" y2="246"/>
-  </g>
-
-  <!-- ============ gate -> operator wiring ============ -->
-  <g stroke="currentColor" stroke-opacity=".6" stroke-width="1.5" marker-end="url(#lstm-arr)">
-    <!-- forget: σ -> ×f (up) -->
-    <line x1="284" y1="176" x2="284" y2="124"/>
-    <!-- input: σ -> + (up and right) -->
-    <line x1="444" y1="176" x2="444" y2="124"/>
-  </g>
-  <!-- candidate: &#2360;-hat -> + (up and left) -->
-  <line x1="584" y1="176" x2="460" y2="118" stroke="currentColor" stroke-opacity=".6" stroke-width="1.5" marker-end="url(#lstm-arr)"/>
-
-  <!-- ============ tanh(C(t)) branch ============ -->
-  <!-- tap off cell line between + and ×o, go down into tanh -->
-  <line x1="520" y1="104" x2="520" y2="132" stroke="currentColor" stroke-opacity=".6" stroke-width="1.5"/>
-  <rect x="490" y="132" width="60" height="30" rx="8" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-opacity=".55" stroke-width="1.3"/>
-  <text x="520" y="151" font-size="10.5" font-family="Vazirmatn, sans-serif" text-anchor="middle" fill="currentColor">tanh</text>
-  <!-- tanh -> ×o (up and right) -->
-  <line x1="550" y1="138" x2="620" y2="116" stroke="currentColor" stroke-opacity=".6" stroke-width="1.5" marker-end="url(#lstm-arr)"/>
-  <circle cx="520" cy="104" r="2.6" fill="currentColor"/>
-
-  <!-- output gate σ -> ×o -->
-  <line x1="692" y1="176" x2="650" y2="120" stroke="currentColor" stroke-opacity=".6" stroke-width="1.5" marker-end="url(#lstm-arr)"/>
-
-  <!-- ============ h(t) produced from ×o ============ -->
-  <line x1="632" y1="120" x2="632" y2="318" stroke="currentColor" stroke-opacity=".6" stroke-width="1.5"/>
-  <line x1="632" y1="318" x2="712" y2="318" stroke="currentColor" stroke-opacity=".6" stroke-width="1.5" marker-end="url(#lstm-arr)"/>
-
-  <text x="512" y="112" font-size="9" font-family="Vazirmatn, sans-serif" text-anchor="end" fill="currentColor" opacity=".65">tanh(C(t))</text>
 </svg>
+```
 
 | ویژگی | LSTM | GRU |
 |---|---|---|
@@ -290,7 +236,6 @@ h_t = o_t \odot \tanh(C_t)
 - **کدگذاری موقعیتی (Positional Encoding):** چون پردازش در ترانسفورمر برخلاف RNN موازی است و ترتیب زمانی نیست، بردارهای کدگذاری موقعیتی به امبدینگ ورودی اضافه می‌شوند.
 - **امبدینگ بافت‌مند (Contextual Embeddings مانند BERT):** خروجی این لایه‌ها بردارهای کاملاً بافت‌مند تولید می‌کند؛ به طوری که امبدینگ «شانه» در «سرم را شانه زدم» با «شانهٔ جاده» متفاوت است.
 
-
 ## ۵. پرسش و پاسخ‌های کلاس | Class Q&A
 
 ::: qa
@@ -303,7 +248,6 @@ A | استلزام لزوماً معکوس علیت نیست. «دویدن» ب�
 Q | چرا در فرمول توجه بردار کلمه به سه بردار مجزای Query، Key و Value تجزیه می‌شود؟
 A | این ابداع طراحان ترانسفورمر بود. یک کلمه وقتی نقش کلمهٔ جاری (پرس‌وجوکننده) را دارد بردار Query می‌گیرد، وقتی نقش کلمهٔ قبلی (مورد جستجو) را دارد بردار Key می‌گیرد، و وقتی می‌خواهد محتوای خود را به خروجی منتقل کند بردار Value می‌گیرد. این تفکیک نقشی یادگیری وزن‌ها را دقیق‌تر می‌کند.
 :::
-
 
 ## ۶. واژه‌نامه | Glossary
 

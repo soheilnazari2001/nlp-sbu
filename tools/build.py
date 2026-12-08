@@ -360,7 +360,13 @@ class Renderer:
                             )
                     out.append(f'<div class="math-block" dir="ltr">{"".join(rows)}</div>')
                 elif lang.lower() == "svg":
-                    out.append(f'<figure class="diagram" dir="ltr">{"".join(code_lines)}</figure>')
+                    svg = "\n".join(code_lines)
+                    # Page already has one element with this id (the inline theme
+                    # toggle); a second marker of the same id makes Chrome drop
+                    # the marker and arrows vanish in one theme. Namespace it.
+                    svg = svg.replace('id="ah"', 'id="ah-svg"')
+                    svg = re.sub(r'url\(#ah(?=[)])', 'url(#ah-svg', svg)
+                    out.append(f'<figure class="diagram" dir="ltr">{svg}</figure>')
                 else:
                     cls = f' class="language-{esc(lang)}"' if lang else ""
                     out.append(f'<pre dir="auto"><code{cls}>{esc(chr(10).join(code_lines))}</code></pre>')

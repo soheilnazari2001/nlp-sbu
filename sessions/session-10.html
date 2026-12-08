@@ -96,7 +96,54 @@
 <h3 id="۲-۳-معماری-skip-gram" dir="auto">۲.۳. معماری Skip-gram</h3>
 <p dir="rtl" lang="fa">در Skip-gram فرایند برعکس است: شبکه یک کلمهٔ هدف <span class="math">w<sub>t</sub></span> را در ورودی می‌گیرد و تلاش می‌کند کلمات بافت اطراف آن را پیش‌بینی کند.</p>
 <ul dir="auto"><li dir="rtl" lang="fa"><strong>ورودی شبکه:</strong> بردار وان‌هات کلمهٔ هدف <span class="math">w<sub>t</sub></span>.</li><li dir="rtl" lang="fa"><strong>خروجی شبکه:</strong> به تعداد کلمات پنجرهٔ همسایگی، خروجی‌هایی با ابعاد واژگان <span class="math">|V|</span> تولید می‌شود که احتمال حضور هر کلمه در همسایگی کلمهٔ هدف را مشخص می‌کند.</li></ul>
-<figure class="diagram" dir="ltr"><svg viewBox="0 0 640 236" fill="none" aria-hidden="true">  <defs>    <marker id="arr-w2v" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">      <path d="M0 0 8 4 0 8z" fill="currentColor"/>    </marker>  </defs>  <g font-family="Vazirmatn, sans-serif" text-anchor="middle" fill="currentColor">    <text x="150" y="18" font-size="12">CBOW</text>    <text x="480" y="18" font-size="12">Skip-gram</text>    <text x="150" y="232" font-size="10" opacity=".65">از چند کلمهٔ بافت به یک کلمهٔ هدف</text>    <text x="480" y="232" font-size="10" opacity=".65">از یک کلمهٔ هدف به چند کلمهٔ بافت</text>  </g>  <g fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2">    <rect x="20" y="36" width="92" height="30" rx="7"/>    <rect x="20" y="84" width="92" height="30" rx="7"/>    <rect x="20" y="132" width="92" height="30" rx="7"/>    <rect x="20" y="180" width="92" height="30" rx="7"/>    <rect x="176" y="96" width="92" height="40" rx="9"/>    <rect x="340" y="96" width="92" height="40" rx="9"/>    <rect x="528" y="36" width="92" height="30" rx="7"/>    <rect x="528" y="84" width="92" height="30" rx="7"/>    <rect x="528" y="132" width="92" height="30" rx="7"/>    <rect x="528" y="180" width="92" height="30" rx="7"/>  </g>  <g font-size="10.5" font-family="Vazirmatn, sans-serif" text-anchor="middle" fill="currentColor">    <text x="66" y="55">w(t−2)</text>    <text x="66" y="103">w(t−1)</text>    <text x="66" y="151">w(t+1)</text>    <text x="66" y="199">w(t+2)</text>    <text x="222" y="120" font-size="11.5">w(t)</text>    <text x="386" y="120" font-size="11.5">w(t)</text>    <text x="574" y="55">w(t−2)</text>    <text x="574" y="103">w(t−1)</text>    <text x="574" y="151">w(t+1)</text>    <text x="574" y="199">w(t+2)</text>  </g>  <g stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" marker-end="url(#arr-w2v)">    <line x1="114" y1="51" x2="172" y2="102"/>    <line x1="114" y1="99" x2="172" y2="112"/>    <line x1="114" y1="147" x2="172" y2="122"/>    <line x1="114" y1="195" x2="172" y2="132"/>    <line x1="434" y1="110" x2="524" y2="51"/>    <line x1="434" y1="112" x2="524" y2="99"/>    <line x1="434" y1="120" x2="524" y2="147"/>    <line x1="434" y1="124" x2="524" y2="195"/>  </g>  <line x1="320" y1="34" x2="320" y2="216" stroke="currentColor" stroke-opacity=".2" stroke-width="1" stroke-dasharray="4 5"/></svg></figure>
+<figure class="diagram" dir="ltr"><svg viewBox="0 0 640 236" fill="none" aria-hidden="true">
+  <defs>
+    <marker id="arr-w2v" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 8 4 0 8z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <g font-family="Vazirmatn, sans-serif" text-anchor="middle" fill="currentColor">
+    <text x="150" y="18" font-size="12">CBOW</text>
+    <text x="480" y="18" font-size="12">Skip-gram</text>
+    <text x="150" y="232" font-size="10" opacity=".65">از چند کلمهٔ بافت به یک کلمهٔ هدف</text>
+    <text x="480" y="232" font-size="10" opacity=".65">از یک کلمهٔ هدف به چند کلمهٔ بافت</text>
+  </g>
+  <g fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2">
+    <rect x="20" y="36" width="92" height="30" rx="7"/>
+    <rect x="20" y="84" width="92" height="30" rx="7"/>
+    <rect x="20" y="132" width="92" height="30" rx="7"/>
+    <rect x="20" y="180" width="92" height="30" rx="7"/>
+    <rect x="176" y="96" width="92" height="40" rx="9"/>
+    <rect x="340" y="96" width="92" height="40" rx="9"/>
+    <rect x="528" y="36" width="92" height="30" rx="7"/>
+    <rect x="528" y="84" width="92" height="30" rx="7"/>
+    <rect x="528" y="132" width="92" height="30" rx="7"/>
+    <rect x="528" y="180" width="92" height="30" rx="7"/>
+  </g>
+  <g font-size="10.5" font-family="Vazirmatn, sans-serif" text-anchor="middle" fill="currentColor">
+    <text x="66" y="55">w(t−2)</text>
+    <text x="66" y="103">w(t−1)</text>
+    <text x="66" y="151">w(t+1)</text>
+    <text x="66" y="199">w(t+2)</text>
+    <text x="222" y="120" font-size="11.5">w(t)</text>
+    <text x="386" y="120" font-size="11.5">w(t)</text>
+    <text x="574" y="55">w(t−2)</text>
+    <text x="574" y="103">w(t−1)</text>
+    <text x="574" y="151">w(t+1)</text>
+    <text x="574" y="199">w(t+2)</text>
+  </g>
+  <g stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" marker-end="url(#arr-w2v)">
+    <line x1="114" y1="51" x2="172" y2="102"/>
+    <line x1="114" y1="99" x2="172" y2="112"/>
+    <line x1="114" y1="147" x2="172" y2="122"/>
+    <line x1="114" y1="195" x2="172" y2="132"/>
+    <line x1="434" y1="110" x2="524" y2="51"/>
+    <line x1="434" y1="112" x2="524" y2="99"/>
+    <line x1="434" y1="120" x2="524" y2="147"/>
+    <line x1="434" y1="124" x2="524" y2="195"/>
+  </g>
+  <line x1="320" y1="34" x2="320" y2="216" stroke="currentColor" stroke-opacity=".2" stroke-width="1" stroke-dasharray="4 5"/>
+</svg></figure>
 <h3 id="۲-۴-استخراج-بردارهای-امبدینگ-از-ماتریس-های-وزن" dir="rtl" lang="fa">۲.۴. استخراج بردارهای امبدینگ از ماتریس‌های وزن</h3>
 <p dir="rtl" lang="fa">در این شبکه دو ماتریس وزنی وجود دارد:</p>
 <ol dir="auto"><li dir="rtl" lang="fa"><strong>ماتریس وزن ورودی به لایهٔ پنهان (<span class="math">W<sub>|V| × d</sub></span>):</strong> هر سطر آن متناظر با یک کلمه در واژگان و یک بردار <span class="math">d</span>-بعدی است.</li><li dir="rtl" lang="fa"><strong>ماتریس وزن لایهٔ پنهان به خروجی (<span class="math">W&#x27;<sub>d × |V|</sub></span>):</strong> هر ستون آن (یا سطر ترانهاده) نیز یک بردار <span class="math">d</span>-بعدی برای کلمه ارائه می‌دهد.</li></ol>
