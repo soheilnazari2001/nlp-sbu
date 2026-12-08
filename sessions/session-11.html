@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شباهت گرافی وردنت، LSTM/GRU و مکانیزم توجه — جلسه ۱۱ · پردازش زبان‌های طبیعی</title>
+<meta name="description" content="شباهت‌سنجی گرافی در وردنت بر اساس معکوس کوتاه‌ترین مسیر و محتوای اطلاعات، تفکیک امبدینگ سنس از امبدینگ واژه، الگوریتم لسک، معماری LSTM و GRU برای حفظ وابستگی‌های طولانی، و پایهٔ مک">
+<meta name="theme-color" content="#1d4ed8">
+<script>(function(){try{var t=localStorage.getItem("nlp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="icon" href="../assets/img/sbu-logo-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+<div class="read-progress" data-read-progress aria-hidden="true"><span></span></div>
+
+<header class="session-topbar">
+  <div class="container inner">
+    <span class="brand-logo brand-logo--sm" aria-hidden="true"><img src="../assets/img/sbu-logo.svg" alt=""></span>
+    <a class="back" href="../notes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg><span>یادداشت‌ها</span></a>
+    <div class="bar-title"><span class="mono">S۱۱</span>شباهت گرافی وردنت، LSTM/GRU و مکانیزم توجه</div>
+    <div class="actions">
+      <button class="icon-btn" type="button" data-print aria-label="چاپ صفحه" title="چاپ صفحه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="تغییر پوسته" title="تغییر پوسته"><svg data-icon-moon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg><svg data-icon-sun viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="container">
+  <div class="session-layout">
+    <article class="session-main">
+      <header class="session-hero">
+        <nav class="breadcrumb" aria-label="مسیر">
+          <a href="../index.html">خانه</a><span class="sep">/</span>
+          <a href="../notes.html">یادداشت جلسات</a><span class="sep">/</span>
+          <span>جلسه ۱۱</span>
+        </nav>
+        <div class="session-kicker">
+          <span class="badge badge--live">جلسه ۱۱</span>
+          <span class="tag tag--brand">پردازش زبان‌های طبیعی</span>
+        </div>
+        <h1>شباهت گرافی وردنت، LSTM/GRU و مکانیزم توجه</h1>
+        <div class="h1-en" dir="ltr">WordNet Graph Similarity, LSTM/GRU &amp; Attention</div>
+        <div class="session-summary"><strong>خلاصه: </strong>شباهت‌سنجی گرافی در وردنت بر اساس معکوس کوتاه‌ترین مسیر و محتوای اطلاعات، تفکیک امبدینگ سنس از امبدینگ واژه، الگوریتم لسک، معماری LSTM و GRU برای حفظ وابستگی‌های طولانی، و پایهٔ مکانیزم توجه و ترانسفورمر با Query، Key و Value.</div>
+        <div class="session-meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>دکتر مهرنوش شمس‌فرد</span></span></div>
+      </header>
+
+      <details class="toc-mobile"><summary>فهرست مطالب</summary><ol><li><a href="#۱-شباهت-سنجی-گرافی-وردنت-در-برابر-امبدینگ-های-برداری-wordnet-graph-similarity-vs-vector-embeddings">۱. شباهت‌سنجی گرافی وردنت در برابر امبدینگ‌های برداری</a></li>
+<li class="toc-sub"><a href="#۱-۱-فرمول-شباهت-گرافی-بر-اساس-معکوس-فاصله">۱.۱. فرمول شباهت گرافی بر اساس معکوس فاصله</a></li>
+<li class="toc-sub"><a href="#۱-۲-روابط-ساختاری-در-شبکه-های-واژگانی-relations-in-wordnet">۱.۲. روابط ساختاری در شبکه‌های واژگانی</a></li>
+<li><a href="#۲-تفکیک-کلمه-و-معنا-word-vs-sense">۲. تفکیک کلمه و معنا</a></li>
+<li class="toc-sub"><a href="#۲-۱-ابعاد-ماتریس-و-امبدینگ-سنس">۲.۱. ابعاد ماتریس و امبدینگ سنس</a></li>
+<li class="toc-sub"><a href="#۲-۲-محتوای-اطلاعات-و-پایین-ترین-پدر-مشترک-information-content-lcs">۲.۲. محتوای اطلاعات و پایین‌ترین پدر مشترک</a></li>
+<li class="toc-sub"><a href="#۲-۳-الگوریتم-لسک-برای-رفع-ابهام-معنایی-lesk-wsd">۲.۳. الگوریتم لسک برای رفع ابهام معنایی</a></li>
+<li><a href="#۳-مدل-های-توالی-حافظه-دار-lstm-و-gru-memory-based-sequence-models">۳. مدل‌های توالی حافظه‌دار: LSTM و GRU</a></li>
+<li class="toc-sub"><a href="#۳-۱-چالش-ناپدید-شدن-گرادیان">۳.۱. چالش ناپدید شدن گرادیان</a></li>
+<li class="toc-sub"><a href="#۳-۲-معماری-lstm">۳.۲. معماری LSTM</a></li>
+<li class="toc-sub"><a href="#۳-۳-شبکه-gru">۳.۳. شبکهٔ GRU</a></li>
+<li><a href="#۴-مکانیزم-توجه-attention-mechanism">۴. مکانیزم توجه</a></li>
+<li class="toc-sub"><a href="#۴-۱-فلسفه-توجه">۴.۱. فلسفهٔ توجه</a></li>
+<li class="toc-sub"><a href="#۴-۲-سه-گانه-query-key-و-value-و-توجه-ضرب-نقطه-ای-مقیاس-شده">۴.۲. سه‌گانهٔ Query، Key و Value و توجه ضرب نقطه‌ای مقیاس‌شده</a></li>
+<li class="toc-sub"><a href="#۴-۳-توجه-چندسره-و-کدگذاری-موقعیتی">۴.۳. توجه چندسره و کدگذاری موقعیتی</a></li>
+<li><a href="#۵-پرسش-و-پاسخ-های-کلاس-class-q-a">۵. پرسش و پاسخ‌های کلاس</a></li>
+<li><a href="#۶-واژه-نامه-glossary">۶. واژه‌نامه</a></li></ol></details>
+
+      <div class="prose">
+<h2 id="۱-شباهت-سنجی-گرافی-وردنت-در-برابر-امبدینگ-های-برداری-wordnet-graph-similarity-vs-vector-embeddings" dir="rtl" lang="fa">۱. شباهت‌سنجی گرافی وردنت در برابر امبدینگ‌های برداری<span class="h-en" dir="ltr">WordNet Graph Similarity vs. Vector Embeddings</span></h2>
+<p dir="rtl" lang="fa">در جلسهٔ گذشته، ماتریس‌های هم‌رخدادی واژه-بافت (Word-Context Matrix) بررسی شدند که درایه‌های آن بر اساس فراوانی (Count) یا شاخص PPMI پر می‌شدند. این جلسه رویکرد جایگزینِ شباهت‌سنجی بر پایهٔ پایگاه‌های دانش گرافی (Graph-based Knowledge Bases) مانند وردنت و فارس‌نت را شرح می‌دهد.</p>
+<h3 id="۱-۱-فرمول-شباهت-گرافی-بر-اساس-معکوس-فاصله" dir="rtl" lang="fa">۱.۱. فرمول شباهت گرافی بر اساس معکوس فاصله</h3>
+<p dir="rtl" lang="fa">در یک گراف معنایی، گره‌ها مفاهیم و یال‌ها روابط معنایی‌اند. برای پر کردن ماتریس شباهت به‌جای هم‌رخدادی متنی می‌توان از معکوس کوتاه‌ترین مسیر در گراف استفاده کرد:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math"><span class="m-text">Sim</span><sub><span class="m-text">graph</span></sub>(w<sub>i</sub>, w<sub>j</sub>) = <span class="frac"><span class="frac-n">1</span><span class="frac-d">d(w<sub>i</sub>, w<sub>j</sub>) + 1</span></span></span></div></div>
+<ul dir="auto"><li dir="rtl" lang="fa"><span class="math">d(w<sub>i</sub>, w<sub>j</sub>)</span> برابر تعداد یال‌های کوتاه‌ترین مسیر بین دو گره <span class="math">w<sub>i</sub></span> و <span class="math">w<sub>j</sub></span> است.</li><li dir="rtl" lang="fa">جمع کردن عدد ۱ در مخرج از تقسیم بر صفر هنگام شباهت‌سنجی یک گره با خودش (<span class="math">d(w<sub>i</sub>, w<sub>i</sub>) = 0</span>) جلوگیری می‌کند.</li></ul>
+<div class="callout callout--note"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span>چرا معکوس؟</span><span class="co-label">Note</span></div><div class="callout-body"><p dir="rtl" lang="fa">هرچه مسیر گرافی کوتاه‌تر باشد، مقادیر شباهت بزرگ‌تر می‌شود؛ بنابراین ساختار سلسله‌مراتبی و روابط صریح وردنت به‌صورت عددی در ماتریس شباهت منعکس می‌شود.</p></div></div>
+<h3 id="۱-۲-روابط-ساختاری-در-شبکه-های-واژگانی-relations-in-wordnet" dir="rtl" lang="fa">۱.۲. روابط ساختاری در شبکه‌های واژگانی<span class="h-en" dir="ltr">Relations in WordNet</span></h3>
+<p dir="rtl" lang="fa">روابط وردنت به دو دستهٔ روابط بین مفاهیم/سنس‌ها (Sense-level Relations) و روابط بین صورت‌های واژگانی (Word-form Relations) تقسیم می‌شوند.</p>
+<p dir="rtl" lang="fa"><strong>۱) روابط سلسله‌مراتبی (Hypernymy &amp; Hyponymy)</strong></p>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>هایپرنیمی (Hypernymy — جنس/پدر):</strong> رابطهٔ مفهوم عام‌تر به خاص‌تر؛ مثلاً «وسیلهٔ نقلیه» هایپرنیم «خودرو» است.</li><li dir="rtl" lang="fa"><strong>هایپونیمی (Hyponymy — فصل/فرزند):</strong> رابطهٔ مفهوم خاص‌تر به عام‌تر؛ مثلاً «تاکسی» هایپونیم «خودرو» است.</li><li dir="rtl" lang="fa"><strong>تروپونیمی (Troponymy):</strong> رابطهٔ هایپونیمی در افعال که شیوهٔ انجام فعل را نشان می‌دهد؛ مثلاً «خورپف کردن» نسبت به «خوابیدن» یا «دویدن» نسبت به «حرکت کردن».</li></ul>
+<p dir="auto"><strong>۲) روابط جزء و کل (Meronymy &amp; Holonymy)</strong></p>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">نوع مرونیمی</th><th dir="rtl" lang="fa">تعریف</th><th dir="rtl" lang="fa">مثال‌های کلاس</th></tr></thead><tbody><tr><td dir="ltr" lang="en">Member Meronymy</td><td dir="rtl" lang="fa">عضویت فرد یا شیء در یک مجموعه یا سازمان</td><td dir="rtl" lang="fa">عضویت خلبان در کادر پرواز، عضو در سازمان</td></tr><tr><td dir="ltr" lang="en">Part Meronymy</td><td dir="rtl" lang="fa">جزء ساختاری فیزیکی که جنسش با جنس کل متفاوت است</td><td dir="rtl" lang="fa">دستگیره برای در، انگشت برای دست</td></tr><tr><td dir="ltr" lang="en">Substance Meronymy</td><td dir="rtl" lang="fa">مادهٔ سازنده یا تشکیل‌دهندهٔ کل</td><td dir="rtl" lang="fa">اکسیژن در آب، آب‌لیمو در شربت آب‌لیمو</td></tr></tbody></table></div>
+<p dir="rtl" lang="fa"><strong>۳) رابطهٔ تضاد (Antonymy)</strong></p>
+<p dir="rtl" lang="fa">تضاد می‌تواند در اسم، صفت یا فعل باشد و شامل تضادهای باینری (دو‌مقداری مانند والد/فرزند یا پدر/مادر) و تضادهای طیفی/جهتی (مانند سیاه/سفید یا بالا/پایین) است.</p>
+<p dir="auto"><strong>۴) روابط بین صورت‌های واژگانی (Derivationally Related Forms)</strong></p>
+<p dir="rtl" lang="fa">تنها رابطه‌ای که به‌جای سنس‌ها بین صورت‌های کلمات برقرار می‌شود، رابطهٔ مشتق‌گیری لغوی است؛ مانند رابطهٔ واژهٔ «شیر» با «شیرخواره».</p>
+<p dir="rtl" lang="fa"><strong>۵) روابط فعلی: استلزام در برابر علیت (Entailment vs. Causality)</strong></p>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>استلزام (Entailment):</strong> رابطهٔ منطقی که در آن وقوع یک فعل، وقوع فعل دیگر را ناشی می‌شود؛ مثلاً «خورپف کردن» مستلزم «خوابیدن» است.</li><li dir="rtl" lang="fa"><strong>علیت (Causality):</strong> رابطهٔ علت و معلولی. Entailment معکوس Causality نیست؛ مثلاً «دویدن» باعث «نفس‌نفس زدن» می‌شود، اما «نفس‌نفس زدن» مستلزم «دویدن» نیست، چون می‌تواند ناشی از اضطراب باشد.</li></ul>
+<div class="callout callout--warning"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.8 19.2A1.2 1.2 0 0 0 3.9 21h16.2a1.2 1.2 0 0 0 1.1-1.8L12 3Z"/><path d="M12 9v5"/><circle cx="12" cy="17.4" r=".8" fill="currentColor" stroke="none"/></svg></span><span>دام رایج: Entailment ≠ معکوس Causality</span><span class="co-label">Caution</span></div><div class="callout-body"><p dir="rtl" lang="fa">دویدن → نفس‌نفس زدن (علیت) برقرار است، اما نفس‌نفس زدن → دویدن (استلزام) برقرار نیست. پیش‌نیاز، علیت و استلزام سه رابطهٔ متفاوت‌اند.</p></div></div>
+<h2 id="۲-تفکیک-کلمه-و-معنا-word-vs-sense" dir="rtl" lang="fa">۲. تفکیک کلمه و معنا<span class="h-en" dir="ltr">Word vs. Sense</span></h2>
+<h3 id="۲-۱-ابعاد-ماتریس-و-امبدینگ-سنس" dir="rtl" lang="fa">۲.۱. ابعاد ماتریس و امبدینگ سنس</h3>
+<p dir="rtl" lang="fa">تفاوت کلیدی امبدینگ‌های مبتنی بر وردنت با Word2Vec، برخورد با تعدد معانی (Polysemy) است:</p>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>در Word2Vec:</strong> به هر صورت واژه (Word Form) مانند «شیر» صرفاً یک بردار ثابت اختصاص می‌یابد (امبدینگ ایستا).</li><li dir="rtl" lang="fa"><strong>در وردنت:</strong> گره‌های گراف دسته‌های هم‌معنا یا Synset (سنس) هستند؛ بنابراین ماتریس شباهت به‌جای ابعاد <span class="math">|V| × |V|</span> ابعاد <span class="math"><span class="m-text">Sense</span> × <span class="m-text">Sense</span></span> دارد (در فارسی حدود ۱٫۵ برابر تعداد واژه‌ها). خروجی این روش امبدینگ سنس (Sense Embedding) است، نه امبدینگ واژه (Word Embedding).</li></ul>
+<h3 id="۲-۲-محتوای-اطلاعات-و-پایین-ترین-پدر-مشترک-information-content-lcs" dir="rtl" lang="fa">۲.۲. محتوای اطلاعات و پایین‌ترین پدر مشترک<span class="h-en" dir="ltr">Information Content &amp; LCS</span></h3>
+<p dir="rtl" lang="fa">برای محاسبهٔ دقیق‌تر شباهت دو مفهوم در سلسله‌مراتب وردنت از پایین‌ترین پدر مشترک (Lowest Common Subsumer — LCS) و محتوای اطلاعات (Information Content) استفاده می‌شود:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">IC(c) = -<span class="m-text">log</span> P(c)</span></div></div>
+<p dir="rtl" lang="fa">که در آن <span class="math">P(c)</span> احتمال وقوع مفهوم <span class="math">c</span> و تمام مفاهیم زیرمجموعه‌اش در یک پیکرهٔ متنی است.</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math"><span class="m-text">Sim</span><sub><span class="m-text">Resnik</span></sub>(c<sub>1</sub>, c<sub>2</sub>) = -<span class="m-text">log</span> P(LCS(c<sub>1</sub>, c<sub>2</sub>)) = IC(LCS(c<sub>1</sub>, c<sub>2</sub>))</span></div></div>
+<p dir="rtl" lang="fa">هرچه پدر مشترک دو مفهوم پایین‌تر (خاص‌تر) باشد، <span class="math">P(LCS)</span> کوچک‌تر و در نتیجه <span class="math">IC</span> و شباهت بزرگ‌تر می‌شود. برای نمونه، LCS «تاکسی» و «کامیون» «وسیلهٔ نقلیه» است و LCS «سیب» و «موز» میوه است.</p>
+<h3 id="۲-۳-الگوریتم-لسک-برای-رفع-ابهام-معنایی-lesk-wsd" dir="rtl" lang="fa">۲.۳. الگوریتم لسک برای رفع ابهام معنایی<span class="h-en" dir="ltr">Lesk (WSD)</span></h3>
+<p dir="rtl" lang="fa">الگوریتم لسک از تعاریف متنی وردنت (Gloss) برای تعیین معنای صحیح کلمه در بافت استفاده می‌کند:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math"><span class="m-hat">s</span> = <span class="m-text">arg</span><span class="m-text">max</span><sub>s ∈ <span class="m-text">Senses</span>(w)</sub> <span class="m-text">Overlap</span>(<span class="m-text">Gloss</span>(s), <span class="m-text">Context</span>(w))</span></div></div>
+<p dir="rtl" lang="fa">کلمات بافت جمله با کلمات تعریف متنی (Gloss) هر معنا مقایسه می‌شوند و معنایی با بیشترین هم‌پوشانی واژگانی انتخاب می‌شود.</p>
+<h2 id="۳-مدل-های-توالی-حافظه-دار-lstm-و-gru-memory-based-sequence-models" dir="auto">۳. مدل‌های توالی حافظه‌دار: LSTM و GRU<span class="h-en" dir="ltr">Memory-based Sequence Models</span></h2>
+<h3 id="۳-۱-چالش-ناپدید-شدن-گرادیان" dir="rtl" lang="fa">۳.۱. چالش ناپدید شدن گرادیان</h3>
+<p dir="rtl" lang="fa">شبکه‌های RNN ساده به دلیل ضرب‌های متوالی ماتریس‌های وزن در انتشار به عقب در زمان (Backpropagation Through Time) دچار محو شدن یا انفجار گرادیان می‌شوند و نمی‌توانند وابستگی‌های طولانی‌مدت (Long-Distance Dependencies) را حفظ کنند.</p>
+<h3 id="۳-۲-معماری-lstm" dir="rtl" lang="fa">۳.۲. معماری LSTM</h3>
+<p dir="rtl" lang="fa">شبکهٔ حافظهٔ کوتاه‌مدت بلند (Long Short-Term Memory) با افزودن خط حافظهٔ سلول (<span class="math">C<sub>t</sub></span>) و سه گیت کنترلی مبتنی بر سیگموئید جریان اطلاعات را مدیریت می‌کند. گیت‌ها ضرب عنصر‌به‌عنصر (<span class="math">⊙</span>) انجام می‌دهند؛ یعنی نگه‌داشتن، افزودن یا حذف کامل اطلاعات.</p>
+<p dir="rtl" lang="fa"><strong>گام ۱ — گیت فراموشی (Forget Gate):</strong> تعیین می‌کند چه بخشی از حافظهٔ قبلی (<span class="math">C<sub>t-1</sub></span>) دور ریخته شود:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">f<sub>t</sub> = σ(W<sub>f</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>f</sub>)</span></div></div>
+<p dir="rtl" lang="fa"><strong>گام ۲ — گیت ورودی (Input Gate) و مقدار نامزد:</strong> تعیین می‌کند چه اطلاعات جدیدی ذخیره شود:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">i<sub>t</sub> = σ(W<sub>i</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>i</sub>)</span></div></div>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">{C}<sub>t</sub> = <span class="m-text">tanh</span>(W<sub>c</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>c</sub>)</span></div></div>
+<p dir="rtl" lang="fa"><strong>گام ۳ — به‌روزرسانی حالت سلول (Cell State):</strong></p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">C<sub>t</sub> = f<sub>t</sub> ⊙ C<sub>t-1</sub> + i<sub>t</sub> ⊙ {C}<sub>t</sub></span></div></div>
+<p dir="rtl" lang="fa"><strong>گام ۴ — گیت خروجی (Output Gate) و حالت مخفی جدید:</strong></p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">o<sub>t</sub> = σ(W<sub>o</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>o</sub>)</span></div></div>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">h<sub>t</sub> = o<sub>t</sub> ⊙ <span class="m-text">tanh</span>(C<sub>t</sub>)</span></div></div>
+<figure class="diagram" dir="ltr"><svg viewBox="0 0 660 250" fill="none" aria-hidden="true">  <defs>    <marker id="arr-lstm" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">      <path d="M0 0 8 4 0 8z" fill="currentColor"/>    </marker>  </defs>  <g font-family="Vazirmatn, sans-serif" text-anchor="middle" fill="currentColor">    <text x="330" y="22" font-size="12">LSTM: یک گام زمانی</text>    <text x="52" y="82" font-size="10.5">C(t−1)</text>    <text x="612" y="82" font-size="10.5">C(t)</text>    <text x="52" y="240" font-size="10.5">h(t−1)</text>    <text x="330" y="240" font-size="10.5">x(t)</text>    <text x="612" y="240" font-size="10.5">h(t)</text>  </g>  <g fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2">    <rect x="150" y="88" width="360" height="42" rx="10"/>    <rect x="160" y="34" width="56" height="26" rx="7"/>    <rect x="240" y="34" width="56" height="26" rx="7"/>    <rect x="364" y="34" width="56" height="26" rx="7"/>    <rect x="444" y="34" width="56" height="26" rx="7"/>    <rect x="218" y="168" width="66" height="30" rx="8"/>    <rect x="330" y="168" width="66" height="30" rx="8"/>    <rect x="442" y="168" width="66" height="30" rx="8"/>  </g>  <g font-size="10.5" font-family="Vazirmatn, sans-serif" text-anchor="middle" fill="currentColor">    <text x="188" y="52" font-size="10">f(t)</text>    <text x="268" y="52">i(t)</text>    <text x="392" y="52">C̃(t)</text>    <text x="472" y="52">o(t)</text>    <text x="251" y="187">tanh</text>    <text x="363" y="187">C(t) = f⊙C+ i⊙C̃</text>    <text x="475" y="187">tanh</text>  </g>  <g stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" marker-end="url(#arr-lstm)">    <line x1="90" y1="70" x2="150" y2="70"/>    <line x1="510" y1="70" x2="574" y2="70"/>    <line x1="80" y1="110" x2="146" y2="110"/>    <line x1="146" y1="110" x2="150" y2="110"/>    <line x1="330" y1="150" x2="300" y2="164"/>    <line x1="330" y1="150" x2="363" y2="164"/>    <line x1="330" y1="150" x2="430" y2="164"/>    <line x1="330" y1="205" x2="330" y2="226"/>  </g>  <line x1="330" y1="198" x2="574" y2="198" stroke="currentColor" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="4 4"/>  <line x1="188" y1="198" x2="330" y2="198" stroke="currentColor" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="4 4"/>  <line x1="188" y1="150" x2="188" y2="168" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2"/>  <line x1="268" y1="150" x2="268" y2="164" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2"/>  <line x1="392" y1="150" x2="392" y2="164" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2"/>  <line x1="472" y1="150" x2="472" y2="164" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2"/></svg></figure>
+<div class="callout callout--definition"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v18"/></svg></span><span>سه گیت LSTM</span><span class="co-label">Definition</span></div><div class="callout-body"><p dir="rtl" lang="fa">گیت فراموشی &lt;span dir=&quot;ltr&quot;&gt;(Forget)&lt;/span&gt; مشخص می‌کند چه چیزی از حافظه دور ریخته شود، گیت ورودی &lt;span dir=&quot;ltr&quot;&gt;(Input)&lt;/span&gt; مشخص می‌کند چه چیزی ثبت شود، و گیت خروجی &lt;span dir=&quot;ltr&quot;&gt;(Output)&lt;/span&gt; مشخص می‌کند چه چیزی از حافظه به خروجی جاری (و گام‌های بعد) منتقل شود.</p></div></div>
+<h3 id="۳-۳-شبکه-gru" dir="rtl" lang="fa">۳.۳. شبکهٔ GRU</h3>
+<p dir="rtl" lang="fa">شبکهٔ واحد بازگشتی دروازه‌دار (Gated Recurrent Unit) نسخهٔ سبک‌تر LSTM است. در GRU یک حالت مخفی (<span class="math">h<sub>t</sub></span>) وجود دارد و خط حافظهٔ سلول جداگانه‌ای نگه داشته نمی‌شود؛ به‌جای سه گیت، دو گیت دارد:</p>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>گیت به‌روزرسانی (Update Gate — <span class="math">z<sub>t</sub></span>):</strong> ترکیب گیت فراموشی و ورودی؛ تعیین ترکیب حافظهٔ قبلی و حافظهٔ جدید.</li><li dir="rtl" lang="fa"><strong>گیت بازنشانی (Reset Gate — <span class="math">r<sub>t</sub></span>):</strong> تعیین می‌کند چه بخشی از حافظهٔ قبلی در ساخت محتوای نامزد در نظر گرفته شود.</li></ul>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">z<sub>t</sub> = σ(W<sub>z</sub> · [h<sub>t-1</sub>, x<sub>t</sub>])</span></div></div>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">r<sub>t</sub> = σ(W<sub>r</sub> · [h<sub>t-1</sub>, x<sub>t</sub>])</span></div></div>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">{h}<sub>t</sub> = <span class="m-text">tanh</span>(W · [r<sub>t</sub> ⊙ h<sub>t-1</sub>, x<sub>t</sub>])</span></div></div>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">h<sub>t</sub> = (1 - z<sub>t</sub>) ⊙ h<sub>t-1</sub> + z<sub>t</sub> ⊙ {h}<sub>t</sub></span></div></div>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">ویژگی</th><th dir="ltr" lang="en">LSTM</th><th dir="ltr" lang="en">GRU</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">حالت‌ها</td><td dir="rtl" lang="fa">حالت سلول <span class="math">C<sub>t</sub></span> + حالت مخفی <span class="math">h<sub>t</sub></span></td><td dir="rtl" lang="fa">فقط حالت مخفی <span class="math">h<sub>t</sub></span></td></tr><tr><td dir="rtl" lang="fa">تعداد گیت</td><td dir="rtl" lang="fa">سه گیت (فراموشی، ورودی، خروجی)</td><td dir="rtl" lang="fa">دو گیت (به‌روزرسانی، بازنشانی)</td></tr><tr><td dir="rtl" lang="fa">تعداد پارامتر</td><td dir="rtl" lang="fa">بیشتر</td><td dir="rtl" lang="fa">کمتر و سریع‌تر</td></tr><tr><td dir="rtl" lang="fa">کارایی</td><td dir="rtl" lang="fa">در توالی‌های بسیار طولانی و حافظهٔ دقیق</td><td dir="rtl" lang="fa">در حجم داده‌های کوچک‌تر اغلب قابل مقایسه یا بهتر</td></tr></tbody></table></div>
+<div class="callout callout--note"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span>رفع چالش گرادیان</span><span class="co-label">Note</span></div><div class="callout-body"><p dir="rtl" lang="fa">مسیر جمعی به‌جای ضربِ خط حافظه (به‌ویژه در <span class="math">C<sub>t</sub> = f<sub>t</sub> ⊙ C<sub>t-1</sub> + i<sub>t</sub> ⊙ {C}<sub>t</sub></span>) امکان عبور پایدار گرادیان در زمان‌های دور را فراهم می‌کند؛ به همین دلیل LSTM و GRU وابستگی‌های طولانی‌مدت را بهتر حفظ می‌کنند.</p></div></div>
+<h2 id="۴-مکانیزم-توجه-attention-mechanism" dir="auto">۴. مکانیزم توجه<span class="h-en" dir="ltr">Attention Mechanism</span></h2>
+<h3 id="۴-۱-فلسفه-توجه" dir="rtl" lang="fa">۴.۱. فلسفهٔ توجه</h3>
+<p dir="rtl" lang="fa">در RNN و LSTM کل بافت گذشته مجبور است در یک بردار با طول ثابت فشرده شود که باعث تضعیف اطلاعات در فواصل طولانی می‌شود. مکانیزم توجه این محدودیت را برمی‌دارد و به مدل اجازه می‌دهد مستقیماً و با وزن‌های متفاوت به تمام کلمات قبلی نگاه کند.</p>
+<h3 id="۴-۲-سه-گانه-query-key-و-value-و-توجه-ضرب-نقطه-ای-مقیاس-شده" dir="rtl" lang="fa">۴.۲. سه‌گانهٔ Query، Key و Value و توجه ضرب نقطه‌ای مقیاس‌شده</h3>
+<p dir="rtl" lang="fa">در این مکانیزم هر واژه به سه بردار تصویر می‌شود:</p>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>Query (<span class="math">Q</span>):</strong> بردار پرس‌وجوی کلمهٔ جاری.</li><li dir="rtl" lang="fa"><strong>Key (<span class="math">K</span>):</strong> بردار کلید کلمات بافت برای شباهت‌سنجی.</li><li dir="rtl" lang="fa"><strong>Value (<span class="math">V</span>):</strong> بردار محتوای کلمات بافت.</li></ul>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math"><span class="m-text">Attention</span>(Q, K, V) = <span class="m-text">softmax</span>(<span class="frac"><span class="frac-n">Q K<sup>T</sup></span><span class="frac-d"><span class="sqrt">√<span class="sqrt-arg">d<sub>k</sub></span></span></span></span>) V</span></div></div>
+<p dir="rtl" lang="fa">عامل <span class="math"><span class="sqrt">√<span class="sqrt-arg">d<sub>k</sub></span></span></span> (جذر بعد بردارهای کلید) از بزرگ شدن مقادیر ضرب نقطه‌ای و اشباع تابع Softmax جلوگیری می‌کند.</p>
+<h3 id="۴-۳-توجه-چندسره-و-کدگذاری-موقعیتی" dir="rtl" lang="fa">۴.۳. توجه چندسره و کدگذاری موقعیتی</h3>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>توجه چندسره (Multi-Head Attention):</strong> با اعمال چند مجموعه ماتریس <span class="math">W<sup>Q</sup>, W<sup>K</sup>, W<sup>V</sup></span> مستقل، مدل هم‌زمان به روابط متنی از جنبه‌های مختلف (نحوی، معنایی، مرجعی) توجه می‌کند.</li><li dir="rtl" lang="fa"><strong>کدگذاری موقعیتی (Positional Encoding):</strong> چون پردازش در ترانسفورمر برخلاف RNN موازی است و ترتیب زمانی نیست، بردارهای کدگذاری موقعیتی به امبدینگ ورودی اضافه می‌شوند.</li><li dir="rtl" lang="fa"><strong>امبدینگ بافت‌مند (Contextual Embeddings مانند BERT):</strong> خروجی این لایه‌ها بردارهای کاملاً بافت‌مند تولید می‌کند؛ به طوری که امبدینگ «شانه» در «سرم را شانه زدم» با «شانهٔ جاده» متفاوت است.</li></ul>
+<h2 id="۵-پرسش-و-پاسخ-های-کلاس-class-q-a" dir="rtl" lang="fa">۵. پرسش و پاسخ‌های کلاس<span class="h-en" dir="ltr">Class Q&amp;A</span></h2>
+<div class="qa-list">
+<details class="qa"><summary><span>آیا می‌توان در ماتریس شباهت به‌جای هم‌رخدادی متنی یا PPMI از معکوس فاصلهٔ گرافی در وردنت استفاده کرد؟</span></summary><div class="qa-a" dir="rtl" lang="fa">بله، کاملاً معقول است. می‌توان معکوس کوتاه‌ترین فاصله در گراف وردنت را به‌صورت <span class="math"><span class="frac"><span class="frac-n">1</span><span class="frac-d">d(w<sub>i</sub>, w<sub>j</sub>) + 1</span></span></span> به‌عنوان معیار شباهت دو گره قرار داد. با این کار امبدینگ گرافی ساخته می‌شود که ارزش روابط ساختاری وردنت را در بر دارد.</div></details>
+<details class="qa"><summary><span>آیا امبدینگ حاصل از گراف وردنت مانند Word2Vec ایستا است یا تفاوتی دارد؟</span></summary><div class="qa-a" dir="rtl" lang="fa">در Word2Vec برای هر صورت واژه یک بردار ساخته می‌شود، اما در وردنت گره‌ها سنس (Synset) هستند؛ بنابراین ماتریس حاصل ابعاد <span class="math"><span class="m-text">Sense</span> × <span class="m-text">Sense</span></span> دارد و خروجی آن امبدینگ سنس است، نه امبدینگ واژه.</div></details>
+<details class="qa"><summary><span>تفاوت دقیق بین رابطهٔ استلزام و علیت در افعال چیست؟</span></summary><div class="qa-a" dir="rtl" lang="fa">استلزام لزوماً معکوس علیت نیست. «دویدن» باعث «نفس‌نفس زدن» می‌شود (علیت)، اما «نفس‌نفس زدن» مستلزم «دویدن» نیست، چون فرد ممکن است بر اثر اضطراب نفس‌نفس بزند. اما «خورپف کردن» مستلزم «خوابیدن» است.</div></details>
+<details class="qa"><summary><span>چرا در فرمول توجه بردار کلمه به سه بردار مجزای Query، Key و Value تجزیه می‌شود؟</span></summary><div class="qa-a" dir="rtl" lang="fa">این ابداع طراحان ترانسفورمر بود. یک کلمه وقتی نقش کلمهٔ جاری (پرس‌وجوکننده) را دارد بردار Query می‌گیرد، وقتی نقش کلمهٔ قبلی (مورد جستجو) را دارد بردار Key می‌گیرد، و وقتی می‌خواهد محتوای خود را به خروجی منتقل کند بردار Value می‌گیرد. این تفکیک نقشی یادگیری وزن‌ها را دقیق‌تر می‌کند.</div></details>
+</div>
+<h2 id="۶-واژه-نامه-glossary" dir="rtl" lang="fa">۶. واژه‌نامه<span class="h-en" dir="ltr">Glossary</span></h2>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">فارسی</th><th dir="ltr" lang="en">English</th><th dir="rtl" lang="fa">توضیح کوتاه</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">امبدینگ سنس</td><td dir="ltr" lang="en">Sense Embedding</td><td dir="rtl" lang="fa">بازنمایی برداری برای یک معنای خاص از کلمه (بر خلاف امبدینگ واژه)</td></tr><tr><td dir="rtl" lang="fa">رابطهٔ جزء و کل</td><td dir="ltr" lang="en">Meronymy</td><td dir="rtl" lang="fa">رابطهٔ جز بودن یک شیء برای کل (Member, Part, Substance)</td></tr><tr><td dir="rtl" lang="fa">تروپونیمی</td><td dir="ltr" lang="en">Troponymy</td><td dir="rtl" lang="fa">رابطهٔ هایپونیمی در افعال که شیوهٔ انجام فعل را نشان می‌دهد</td></tr><tr><td dir="rtl" lang="fa">پایین‌ترین پدر مشترک</td><td dir="ltr" lang="en">Lowest Common Subsumer (LCS)</td><td dir="rtl" lang="fa">نزدیک‌ترین گره والد مشترک بین دو مفهوم در درخت وردنت</td></tr><tr><td dir="rtl" lang="fa">محتوای اطلاعات</td><td dir="ltr" lang="en">Information Content (IC)</td><td dir="rtl" lang="fa">میزان اطلاعات یک مفهوم بر اساس منفی لگاریتم احتمال آن</td></tr><tr><td dir="rtl" lang="fa">رفع ابهام معنایی کلمه</td><td dir="ltr" lang="en">Word Sense Disambiguation (WSD)</td><td dir="rtl" lang="fa">تشخیص معنای دقیق کلمهٔ چندمعنایی بر اساس بافت جمله</td></tr><tr><td dir="rtl" lang="fa">گیت فراموشی</td><td dir="ltr" lang="en">Forget Gate</td><td dir="rtl" lang="fa">گیت کنترلی LSTM برای حذف اطلاعات غیرضروری از خط حافظه</td></tr><tr><td dir="rtl" lang="fa">واحد بازگشتی دروازه‌دار</td><td dir="ltr" lang="en">Gated Recurrent Unit (GRU)</td><td dir="rtl" lang="fa">نسخهٔ سبک‌تر LSTM با دو گیت به‌روزرسانی و بازنشانی</td></tr><tr><td dir="rtl" lang="fa">توجه ضرب نقطه‌ای مقیاس‌شده</td><td dir="ltr" lang="en">Scaled Dot-Product Attention</td><td dir="rtl" lang="fa">فرمول اصلی وزن‌های توجه با نرمال‌سازی <span class="math"><span class="sqrt">√<span class="sqrt-arg">d<sub>k</sub></span></span></span></td></tr><tr><td dir="rtl" lang="fa">توجه چندسره</td><td dir="ltr" lang="en">Multi-Head Attention</td><td dir="rtl" lang="fa">استفادهٔ هم‌زمان از چند سر توجه برای استخراج روابط متنوع متنی</td></tr><tr><td dir="rtl" lang="fa">کدگذاری موقعیتی</td><td dir="ltr" lang="en">Positional Encoding</td><td dir="rtl" lang="fa">افزودن اطلاعات ترتیب کلمات به امبدینگ ورودی ترانسفورمر</td></tr><tr><td dir="rtl" lang="fa">امبدینگ بافت‌مند</td><td dir="ltr" lang="en">Contextual Embedding</td><td dir="rtl" lang="fa">بردار کلمه که بر اساس بافت و کلمات مجاور تغییر می‌کند (مانند BERT)</td></tr></tbody></table></div>
+      </div>
+
+      <div class="session-foot-note">
+        این صفحه یادداشت مطالعاتی دانشجویان بر اساس جلسهٔ کلاس است و جایگزین اعلام‌های رسمی استاد نیست.
+        منبع اصلی درس: <span dir="ltr">Jurafsky &amp; Martin, Speech and Language Processing (3rd ed. draft)</span>.
+        برای اصلاح یا تکمیل یادداشت‌ها، از طریق مخزن گیت‌هاب اقدام کنید.
+      </div>
+
+      <nav class="session-nav" aria-label="ناوبری جلسات">
+        <a class="prev" href="session-10.html"><span class="sn-label">جلسهٔ قبل</span><span class="sn-title">جلسه ۱۰ — ورد۲وک، نمونه‌برداری منفی و شبکه‌های برگشتی</span></a>
+        
+      </nav>
+    </article>
+
+    <aside class="toc" data-toc aria-label="فهرست مطالب">
+      <div class="toc-title">در این صفحه</div>
+      <ol><li><a href="#۱-شباهت-سنجی-گرافی-وردنت-در-برابر-امبدینگ-های-برداری-wordnet-graph-similarity-vs-vector-embeddings">۱. شباهت‌سنجی گرافی وردنت در برابر امبدینگ‌های برداری</a></li>
+<li class="toc-sub"><a href="#۱-۱-فرمول-شباهت-گرافی-بر-اساس-معکوس-فاصله">۱.۱. فرمول شباهت گرافی بر اساس معکوس فاصله</a></li>
+<li class="toc-sub"><a href="#۱-۲-روابط-ساختاری-در-شبکه-های-واژگانی-relations-in-wordnet">۱.۲. روابط ساختاری در شبکه‌های واژگانی</a></li>
+<li><a href="#۲-تفکیک-کلمه-و-معنا-word-vs-sense">۲. تفکیک کلمه و معنا</a></li>
+<li class="toc-sub"><a href="#۲-۱-ابعاد-ماتریس-و-امبدینگ-سنس">۲.۱. ابعاد ماتریس و امبدینگ سنس</a></li>
+<li class="toc-sub"><a href="#۲-۲-محتوای-اطلاعات-و-پایین-ترین-پدر-مشترک-information-content-lcs">۲.۲. محتوای اطلاعات و پایین‌ترین پدر مشترک</a></li>
+<li class="toc-sub"><a href="#۲-۳-الگوریتم-لسک-برای-رفع-ابهام-معنایی-lesk-wsd">۲.۳. الگوریتم لسک برای رفع ابهام معنایی</a></li>
+<li><a href="#۳-مدل-های-توالی-حافظه-دار-lstm-و-gru-memory-based-sequence-models">۳. مدل‌های توالی حافظه‌دار: LSTM و GRU</a></li>
+<li class="toc-sub"><a href="#۳-۱-چالش-ناپدید-شدن-گرادیان">۳.۱. چالش ناپدید شدن گرادیان</a></li>
+<li class="toc-sub"><a href="#۳-۲-معماری-lstm">۳.۲. معماری LSTM</a></li>
+<li class="toc-sub"><a href="#۳-۳-شبکه-gru">۳.۳. شبکهٔ GRU</a></li>
+<li><a href="#۴-مکانیزم-توجه-attention-mechanism">۴. مکانیزم توجه</a></li>
+<li class="toc-sub"><a href="#۴-۱-فلسفه-توجه">۴.۱. فلسفهٔ توجه</a></li>
+<li class="toc-sub"><a href="#۴-۲-سه-گانه-query-key-و-value-و-توجه-ضرب-نقطه-ای-مقیاس-شده">۴.۲. سه‌گانهٔ Query، Key و Value و توجه ضرب نقطه‌ای مقیاس‌شده</a></li>
+<li class="toc-sub"><a href="#۴-۳-توجه-چندسره-و-کدگذاری-موقعیتی">۴.۳. توجه چندسره و کدگذاری موقعیتی</a></li>
+<li><a href="#۵-پرسش-و-پاسخ-های-کلاس-class-q-a">۵. پرسش و پاسخ‌های کلاس</a></li>
+<li><a href="#۶-واژه-نامه-glossary">۶. واژه‌نامه</a></li></ol>
+    </aside>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-brand" style="margin-bottom:14px">
+      <span class="brand-logo" aria-hidden="true"><img src="../assets/img/sbu-logo.svg" alt=""></span>
+      <span><strong>پردازش زبان‌های طبیعی</strong><span>NLP · SBU</span></span>
+    </div>
+    <div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0">
+      <span>© <span data-year>2026</span> — پردازش زبان‌های طبیعی · دانشگاه شهید بهشتی</span>
+      <span class="mono">NLP · SBU</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>
