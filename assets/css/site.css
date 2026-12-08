@@ -1201,11 +1201,12 @@ a.note-card:hover { border-color: var(--brand); box-shadow: var(--shadow-2); tra
 .math-block {
   direction: ltr; text-align: center;
   background: var(--surface-2); border: 1px solid var(--line);
-  border-radius: 12px; padding: 20px 24px; margin: 18px 0;
+  border-radius: 12px; padding: 14px 18px; margin: 12px 0;
   overflow-x: auto; line-height: 2;
 }
 .math-row { white-space: nowrap; }
 .math-row + .math-row { margin-top: 8px; }
+.math-row.math-label + .math-row { margin-top: 2px; }
 .math {
   font-family: "STIX Two Math", "Cambria Math", Cambria, "Times New Roman", serif;
   font-style: italic;
@@ -1213,6 +1214,10 @@ a.note-card:hover { border-color: var(--brand); box-shadow: var(--shadow-2); tra
   white-space: nowrap;
 }
 .math-block .math { font-size: 1.05rem; }
+/* Single-line display formula and its explanatory line: keep the box compact. */
+.math-block + p { margin-top: 6px; }
+.math-row.math-label { font-family: var(--font); font-size: .72rem; color: var(--muted); line-height: 1.4; margin-top: 10px; }
+.math-row.math-label:first-child { margin-top: 0; }
 .math .frac {
   display: inline-flex; flex-direction: column;
   vertical-align: middle; text-align: center;

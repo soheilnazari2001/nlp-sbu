@@ -237,6 +237,11 @@ def math_inline(s: str) -> str:
             out.append(esc(c))
             i += 1
             continue
+        if s.startswith("\\hatC", i) or s.startswith("\\hath", i):
+            letter = s[i + 4]
+            out.append(f'<span class="m-hat">C</span><sub>t</sub>' if letter == "C" else f'<span class="m-hat">h</span><sub>t</sub>')
+            i += 6
+            continue
         matched = False
         for cmd in sorted(MATH_CMDS, key=len, reverse=True):
             if s.startswith(cmd, i):
@@ -341,7 +346,14 @@ class Renderer:
                 if lang.lower() == "math":
                     rows = []
                     for code_line in code_lines:
-                        if code_line.strip():
+                        if not code_line.strip():
+                            continue
+                        if code_line.strip().startswith("=="):
+                            rows.append(
+                                '<div class="math-row math-label">'
+                                f'{esc(code_line.strip()[2:].strip())}</div>'
+                            )
+                        else:
                             rows.append(
                                 f'<div class="math-row"><span class="math">'
                                 f"{math_inline(code_line.strip())}</span></div>"
