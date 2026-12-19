@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>خودتوجهی، بلاک ترانسفورمر و تولید متن — جلسه ۱۲ · پردازش زبان‌های طبیعی</title>
+<meta name="description" content="گذر از RNN به خودتوجهی و فرمول توجه ضرب نقطه‌ای مقیاس‌شده، توجه چندسره، معماری بلاک ترانسفورمر با Pre-LayerNorm، امبدینگ موقعیتی، ماسک علی، لایهٔ Unembedding و نمونه‌برداری با دما،">
+<meta name="theme-color" content="#1d4ed8">
+<script>(function(){try{var t=localStorage.getItem("nlp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="icon" href="../assets/img/sbu-logo-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+<div class="read-progress" data-read-progress aria-hidden="true"><span></span></div>
+
+<header class="session-topbar">
+  <div class="container inner">
+    <span class="brand-logo brand-logo--sm" aria-hidden="true"><img src="../assets/img/sbu-logo.svg" alt=""></span>
+    <a class="back" href="../notes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg><span>یادداشت‌ها</span></a>
+    <div class="bar-title"><span class="mono">S۱۲</span>خودتوجهی، بلاک ترانسفورمر و تولید متن</div>
+    <div class="actions">
+      <button class="icon-btn" type="button" data-print aria-label="چاپ صفحه" title="چاپ صفحه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="تغییر پوسته" title="تغییر پوسته"><svg data-icon-moon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg><svg data-icon-sun viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="container">
+  <div class="session-layout">
+    <article class="session-main">
+      <header class="session-hero">
+        <nav class="breadcrumb" aria-label="مسیر">
+          <a href="../index.html">خانه</a><span class="sep">/</span>
+          <a href="../notes.html">یادداشت جلسات</a><span class="sep">/</span>
+          <span>جلسه ۱۲</span>
+        </nav>
+        <div class="session-kicker">
+          <span class="badge badge--live">جلسه ۱۲</span>
+          <span class="tag tag--brand">پردازش زبان‌های طبیعی</span>
+        </div>
+        <h1>خودتوجهی، بلاک ترانسفورمر و تولید متن</h1>
+        <div class="h1-en" dir="ltr">Self-Attention, Transformer Blocks &amp; Decoding</div>
+        <div class="session-summary"><strong>خلاصه: </strong>گذر از RNN به خودتوجهی و فرمول توجه ضرب نقطه‌ای مقیاس‌شده، توجه چندسره، معماری بلاک ترانسفورمر با Pre-LayerNorm، امبدینگ موقعیتی، ماسک علی، لایهٔ Unembedding و نمونه‌برداری با دما، و پیش‌آموزش خودنظارتی با پیش‌بینی توکن بعدی.</div>
+        <div class="session-meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>دکتر مهرنوش شمس‌فرد</span></span></div>
+      </header>
+
+      <details class="toc-mobile"><summary>فهرست مطالب</summary><ol><li><a href="#۱-از-rnn-به-خودتوجهی-from-rnn-to-self-attention">۱. از RNN به خودتوجهی</a></li>
+<li class="toc-sub"><a href="#۱-۱-وضعیت-پنهان-در-rnn-و-دو-چالش-اصلی">۱.۱. وضعیت پنهان در RNN و دو چالش اصلی</a></li>
+<li class="toc-sub"><a href="#۱-۲-تعریف-خودتوجهی">۱.۲. تعریف خودتوجهی</a></li>
+<li><a href="#۲-توجه-ضرب-نقطه-ای-مقیاس-شده-scaled-dot-product-self-attention">۲. توجه ضرب نقطه‌ای مقیاس‌شده</a></li>
+<li class="toc-sub"><a href="#۲-۱-تصویر-خطی-به-query-key-و-value">۲.۱. تصویر خطی به Query، Key و Value</a></li>
+<li class="toc-sub"><a href="#۲-۲-امتیاز-شباهت-و-مقیاس-بندی-با-sqrt-d_k">۲.۲. امتیاز شباهت و مقیاس‌بندی با $\sqrt{d_k}$</a></li>
+<li class="toc-sub"><a href="#۲-۳-وزن-های-softmax-و-جمع-وزن-دار">۲.۳. وزن‌های Softmax و جمع وزن‌دار</a></li>
+<li><a href="#۳-توجه-چندسره-multi-head-attention">۳. توجه چندسره</a></li>
+<li class="toc-sub"><a href="#۳-۱-انگیزه">۳.۱. انگیزه</a></li>
+<li class="toc-sub"><a href="#۳-۲-فرمول-هر-سر-و-ترکیب-خروجی-ها">۳.۲. فرمول هر سر و ترکیب خروجی‌ها</a></li>
+<li><a href="#۴-بلاک-ترانسفورمر-transformer-block">۴. بلاک ترانسفورمر</a></li>
+<li class="toc-sub"><a href="#۴-۱-اجزای-اصلی-بلاک">۴.۱. اجزای اصلی بلاک</a></li>
+<li class="toc-sub"><a href="#۴-۲-جریان-پیش-نرمال-سازی-pre-layernorm">۴.۲. جریان پیش‌نرمال‌سازی (Pre-LayerNorm)</a></li>
+<li><a href="#۵-امبدینگ-موقعیتی-positional-embeddings">۵. امبدینگ موقعیتی</a></li>
+<li><a href="#۶-فرم-ماتریسی-و-ماسک-علی-matrix-form-causal-masking">۶. فرم ماتریسی و ماسک علی</a></li>
+<li class="toc-sub"><a href="#۶-۱-فرم-ماتریسی-خودتوجهی">۶.۱. فرم ماتریسی خودتوجهی</a></li>
+<li class="toc-sub"><a href="#۶-۲-ماسک-علی-و-جلوگیری-از-نشت-داده">۶.۲. ماسک علی و جلوگیری از نشت داده</a></li>
+<li><a href="#۷-لایه-unembedding-و-راهبردهای-رمزگشایی-unembedding-decoding-strategies">۷. لایهٔ Unembedding و راهبردهای رمزگشایی</a></li>
+<li class="toc-sub"><a href="#۷-۱-از-بردار-پنهان-به-logits">۷.۱. از بردار پنهان به Logits</a></li>
+<li class="toc-sub"><a href="#۷-۲-نمونه-برداری-با-دما">۷.۲. نمونه‌برداری با دما</a></li>
+<li class="toc-sub"><a href="#۷-۳-قیاس-با-تبرید-شبیه-سازی-شده">۷.۳. قیاس با تبرید شبیه‌سازی‌شده</a></li>
+<li><a href="#۸-پیش-آموزش-خودنظارتی-self-supervised-pre-training">۸. پیش‌آموزش خودنظارتی</a></li>
+<li class="toc-sub"><a href="#۸-۱-پیش-بینی-توکن-بعدی">۸.۱. پیش‌بینی توکن بعدی</a></li>
+<li class="toc-sub"><a href="#۸-۲-تابع-زیان-و-به-روزرسانی-پارامترها">۸.۲. تابع زیان و به‌روزرسانی پارامترها</a></li>
+<li><a href="#۹-پرسش-و-پاسخ-خودآزمایی-self-check-q-a">۹. پرسش و پاسخ خودآزمایی</a></li>
+<li><a href="#۱۰-واژه-نامه-glossary">۱۰. واژه‌نامه</a></li></ol></details>
+
+      <div class="prose">
+<h2 id="۱-از-rnn-به-خودتوجهی-from-rnn-to-self-attention" dir="auto">۱. از RNN به خودتوجهی<span class="h-en" dir="ltr">From RNN to Self-Attention</span></h2>
+<h3 id="۱-۱-وضعیت-پنهان-در-rnn-و-دو-چالش-اصلی" dir="rtl" lang="fa">۱.۱. وضعیت پنهان در RNN و دو چالش اصلی</h3>
+<p dir="rtl" lang="fa">در شبکهٔ عصبی برگشتی (RNN)، وضعیت پنهان هر گام از ورودی جاری و وضعیت پنهان گام قبل ساخته می‌شود:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">h<sub>t</sub> = f(W<sub>h</sub> h<sub>t-1</sub> + W<sub>x</sub> x<sub>t</sub> + b<sub>h</sub>)</span></div></div>
+<p dir="rtl" lang="fa">در این ساختار هر توکن فقط از طریق زنجیرهٔ وضعیت‌های پنهان به توکن‌های قبلی متصل می‌شود. این وابستگی ترتیبی دو چالش اصلی دارد:</p>
+<ol dir="auto"><li dir="rtl" lang="fa"><strong>ناپدید شدن یا انفجار گرادیان (Vanishing / Exploding Gradients):</strong> در انتشار به عقب در طول توالی‌های بلند، گرادیان‌ها یا به‌شدت کوچک می‌شوند و یا بیش از حد بزرگ؛ در نتیجه توان مدل برای حفظ وابستگی‌های دوردست (Long-Range Dependencies) تضعیف می‌شود.</li><li dir="rtl" lang="fa"><strong>گلوگاه ترتیبی (Sequential Bottleneck):</strong> چون محاسبهٔ <span class="math">h<sub>t</sub></span> به <span class="math">h<sub>t-1</sub></span> وابسته است، گام‌های زمانی یک توالی نمی‌توانند به‌صورت موازی روی GPU پردازش شوند و این امر بهره‌گیری از توان محاسباتی موازی را محدود می‌کند.</li></ol>
+<p dir="rtl" lang="fa">خودتوجهی (Self-Attention) این محدودیت را برمی‌دارد: هر توکن مستقیماً با تمام توکن‌های دیگر جمله—بدون توجه به فاصلهٔ آن‌ها—ارتباط برقرار می‌کند و می‌تواند وزن وابستگی خود را با همهٔ آن‌ها محاسبه کند.</p>
+<div class="callout callout--note"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span>مزیت اصلی خودتوجهی</span><span class="co-label">Note</span></div><div class="callout-body"><p dir="rtl" lang="fa">در خودتوجهی مسیر ارتباط بین هر دو توکن، صرف‌نظر از فاصلهٔ آن‌ها در جمله، مستقیم است؛ بنابراین وابستگی‌های طولانی‌مدت از زنجیرهٔ گام‌به‌گام RNN عبور نمی‌کنند و محاسبات نیز قابلیت موازی‌سازی دارند.</p></div></div>
+<h3 id="۱-۲-تعریف-خودتوجهی" dir="rtl" lang="fa">۱.۲. تعریف خودتوجهی</h3>
+<p dir="rtl" lang="fa">خودتوجهی یک مکانیزم مبتنی بر بردار (Vector-based Mechanism) است که وزن وابستگی هر واژه را نسبت به تمام واژه‌های قبلی و واژه‌های بافت (Context) از طریق شباهت بردارهای پرس‌وجو (Query) و کلید (Key) تعیین می‌کند. به بیان دیگر، برای هر توکن مشخص می‌شود که هر توکن دیگر در همان جمله تا چه اندازه برای آن اهمیت دارد و خروجی، ترکیبی وزن‌دار از اطلاعات همان توکن‌ها خواهد بود.</p>
+<div class="callout callout--definition"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v18"/></svg></span><span>خودتوجهی (Self-Attention)</span><span class="co-label">Definition</span></div><div class="callout-body"><p dir="rtl" lang="fa">مکانیزمی برداری است که وزن وابستگی هر واژه را نسبت به همهٔ واژه‌های جمله از روی شباهت بردارهای Query و Key محاسبه می‌کند و سپس بردارهای Value را با همان وزن‌ها ترکیب می‌کند.</p></div></div>
+<h2 id="۲-توجه-ضرب-نقطه-ای-مقیاس-شده-scaled-dot-product-self-attention" dir="auto">۲. توجه ضرب نقطه‌ای مقیاس‌شده<span class="h-en" dir="ltr">Scaled Dot-Product Self-Attention</span></h2>
+<h3 id="۲-۱-تصویر-خطی-به-query-key-و-value" dir="rtl" lang="fa">۲.۱. تصویر خطی به Query، Key و Value</h3>
+<p dir="rtl" lang="fa">هر بردار ورودی <span class="math">x<sub>i</sub></span> با طول <span class="math">d</span> با سه ماتریس وزن به سه بردار مجزا تصویر می‌شود:</p>
+<ul dir="auto"><li dir="rtl" lang="fa">ماتریس‌های <span class="math">W<sub>Q</sub></span> و <span class="math">W<sub>K</sub></span> با ابعاد <span class="math">d<sub>k</sub> × d</span> که به ترتیب بردارهای پرس‌وجو و کلید را می‌سازند.</li><li dir="rtl" lang="fa">ماتریس <span class="math">W<sub>V</sub></span> با ابعاد <span class="math">d<sub>v</sub> × d</span> که بردار مقدار (Value) را می‌سازد.</li></ul>
+<p dir="rtl" lang="fa">برای توکن <span class="math">i</span> داریم:</p>
+<div class="math-block" dir="ltr"><div class="math-row math-label">تصویر خطی ورودی به بردارهای Query، Key و Value</div><div class="math-row"><span class="math">q<sub>i</sub> = W<sub>Q</sub> x<sub>i</sub>, <span class="m-sp"></span> k<sub>i</sub> = W<sub>K</sub> x<sub>i</sub>, <span class="m-sp"></span> v<sub>i</sub> = W<sub>V</sub> x<sub>i</sub></span></div></div>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>بردار پرس‌وجو <span class="math">q<sub>i</sub></span>:</strong> بیانگر آن است که توکن <span class="math">i</span> به دنبال چه اطلاعاتی در بافت اطراف است.</li><li dir="rtl" lang="fa"><strong>بردار کلید <span class="math">k<sub>j</sub></span>:</strong> بیانگر ویژگی‌هایی است که توکن <span class="math">j</span> برای مقایسه و تطبیق ارائه می‌دهد.</li><li dir="rtl" lang="fa"><strong>بردار مقدار <span class="math">v<sub>j</sub></span>:</strong> محتوای اطلاعاتی است که توکن <span class="math">j</span> در صورت انتخاب شدن به خروجی منتقل می‌کند.</li></ul>
+<h3 id="۲-۲-امتیاز-شباهت-و-مقیاس-بندی-با-sqrt-d_k" dir="rtl" lang="fa">۲.۲. امتیاز شباهت و مقیاس‌بندی با <span class="math"><span class="sqrt">√<span class="sqrt-arg">d<sub>k</sub></span></span></span></h3>
+<p dir="rtl" lang="fa">شباهت پرس‌وجوی توکن <span class="math">i</span> با کلید توکن <span class="math">j</span> از حاصل‌ضرب داخلی این دو بردار به دست می‌آید:</p>
+<div class="math-block" dir="ltr"><div class="math-row math-label">امتیاز ضرب نقطه‌ای</div><div class="math-row"><span class="math">s<sub>i,j</sub> = q<sub>i</sub><sup>ᵀ</sup> k<sub>j</sub></span></div><div class="math-row math-label">مقیاس‌بندی امتیاز با جذر بعد کلید</div><div class="math-row"><span class="math">s<sub>i,j</sub><sup><span class="m-text">scaled</span></sup> = <span class="frac"><span class="frac-n">q<sub>i</sub><sup>ᵀ</sup> k<sub>j</sub></span><span class="frac-d"><span class="sqrt">√<span class="sqrt-arg">d<sub>k</sub></span></span></span></span></span></div></div>
+<p dir="rtl" lang="fa">تقسیم بر <span class="math"><span class="sqrt">√<span class="sqrt-arg">d<sub>k</sub></span></span></span> عاملی برای پایدارسازی محاسبه است. اگر بعد بردارهای کلید (<span class="math">d<sub>k</sub></span>) بزرگ باشد، مقادیر حاصل‌ضرب نقطه‌ای نیز بزرگ می‌شوند و Softmax را به ناحیهٔ اشباع (Saturated Region) می‌رانند؛ در این ناحیه گرادیان‌ها بسیار کوچک می‌شوند و یادگیری مختل می‌شود. مقیاس‌بندی با <span class="math"><span class="sqrt">√<span class="sqrt-arg">d<sub>k</sub></span></span></span> باعث می‌شود واریانس امتیازها تقریباً برابر ۱ بماند و Softmax در ناحیهٔ فعال خود عمل کند.</p>
+<div class="callout callout--note"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span>چرا تقسیم بر $\sqrt{d_k}$؟</span><span class="co-label">Note</span></div><div class="callout-body"><p dir="rtl" lang="fa">حاصل‌ضرب نقطه‌ای بردارهای با بعد بزرگ می‌تواند مقادیر بسیار بزرگ تولید کند. در چنین حالتی Softmax اشباع می‌شود و گرادیان‌های آن به صفر میل می‌کنند؛ تقسیم بر <span class="math"><span class="sqrt">√<span class="sqrt-arg">d<sub>k</sub></span></span></span> واریانس امتیازها را در حدود ۱ نگه می‌دارد و از این مشکل جلوگیری می‌کند.</p></div></div>
+<h3 id="۲-۳-وزن-های-softmax-و-جمع-وزن-دار" dir="rtl" lang="fa">۲.۳. وزن‌های Softmax و جمع وزن‌دار</h3>
+<p dir="rtl" lang="fa">امتیازهای مقیاس‌شده از طریق Softmax به وزن‌های توجه <span class="math">α<sub>i,j</sub></span> تبدیل می‌شوند که مجموعشان برای هر پرس‌وجوی <span class="math">i</span> برابر ۱ است:</p>
+<div class="math-block" dir="ltr"><div class="math-row math-label">وزن‌های توجه برای پرس‌وجوی i نسبت به کلید j</div><div class="math-row"><span class="math">α<sub>i,j</sub> = <span class="frac"><span class="frac-n"><span class="m-text">exp</span>(s<sub>i,j</sub><sup><span class="m-text">scaled</span></sup>)</span><span class="frac-d"><span class="m-op">∑</span><sub>l</sub> <span class="m-text">exp</span>(s<sub>i,l</sub><sup><span class="m-text">scaled</span></sup>)</span></span></span></div><div class="math-row math-label">بردار خروجی خودتوجهی برای توکن i</div><div class="math-row"><span class="math">a<sub>i</sub> = <span class="m-op">∑</span><sub>j</sub> α<sub>i,j</sub> v<sub>j</sub></span></div></div>
+<p dir="rtl" lang="fa">در نهایت، بردار خروجی <span class="math">a<sub>i</sub></span> برابر ترکیب وزن‌دار بردارهای مقدار <span class="math">v<sub>j</sub></span> با وزن‌های <span class="math">α<sub>i,j</sub></span> است؛ یعنی هرچه شباهت پرس‌وجوی توکن <span class="math">i</span> با کلید توکن <span class="math">j</span> بیشتر باشد، سهم بردار مقدار <span class="math">v<sub>j</sub></span> در خروجی <span class="math">a<sub>i</sub></span> بیشتر خواهد بود.</p>
+<h2 id="۳-توجه-چندسره-multi-head-attention" dir="auto">۳. توجه چندسره<span class="h-en" dir="ltr">Multi-Head Attention</span></h2>
+<h3 id="۳-۱-انگیزه" dir="rtl" lang="fa">۳.۱. انگیزه</h3>
+<p dir="rtl" lang="fa">یک سر توجه تنها یک نوع رابطه را یاد می‌گیرد. زبان طبیعی روابط متعدد و هم‌زمانی دارد؛ از جمله روابط نحوی (Syntactic)، معنایی (Semantic) و مرجعی/هم‌ارجاعی (Coreference). توجه چندسره با به‌کارگیری چند مجموعهٔ مستقل از ماتریس‌های تصویر، به مدل اجازه می‌دهد هم‌زمان به جنبه‌های مختلف رابطه میان توکن‌ها توجه کند.</p>
+<h3 id="۳-۲-فرمول-هر-سر-و-ترکیب-خروجی-ها" dir="rtl" lang="fa">۳.۲. فرمول هر سر و ترکیب خروجی‌ها</h3>
+<p dir="rtl" lang="fa">برای هر سر <span class="math">m</span> از میان <span class="math">h</span> سر، توجه با ماتریس‌های تصویر مستقل آن سر محاسبه می‌شود:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math"><span class="m-text">head</span><sub>m</sub> = <span class="m-text">Attention</span>(Q W<sub>Q</sub><sup>(m)</sup>, K W<sub>K</sub><sup>(m)</sup>, V W<sub>V</sub><sup>(m)</sup>)</span></div></div>
+<p dir="rtl" lang="fa">خروجی سرها پس از الحاق (Concat) در یک ماتریس تصویر خطی با ماتریس <span class="math">W<sub>O</sub></span> ترکیب می‌شود. ماتریس <span class="math">W<sub>O</sub></span> ابعاد <span class="math">(h · d<sub>v</sub>) × d</span> دارد:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math"><span class="m-text">MultiHead</span>(Q, K, V) = <span class="m-text">Concat</span>(<span class="m-text">head</span><sub>1</sub>, …, <span class="m-text">head</span><sub>h</sub>) W<sub>O</sub></span></div></div>
+<p dir="rtl" lang="fa">در نتیجهٔ این ترکیب، خروجی توجه چندسره دوباره در فضای بعد <span class="math">d</span> بازنمایی می‌شود و هر سر می‌تواند الگوی وابستگی متفاوتی را از ورودی استخراج کند.</p>
+<figure class="diagram" dir="ltr"><svg viewBox="0 0 900 320" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <marker id="ah-svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,1 L10,5 L0,9 Z" fill="currentColor" stroke="none"/>
+    </marker>
+  </defs>
+
+  <!-- ===== input vector ===== -->
+  <rect x="24" y="142" width="94" height="50" rx="7" fill="currentColor" fill-opacity=".06" stroke-opacity=".6"/>
+  <text x="71" y="164" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">X</text>
+  <text x="71" y="181" text-anchor="middle" font-size="9.5" opacity=".75" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">N × d</text>
+
+  <!-- ===== input to heads ===== -->
+  <line x1="118" y1="158" x2="184" y2="76" marker-end="url(#ah-svg)"/>
+  <line x1="118" y1="167" x2="184" y2="137" marker-end="url(#ah-svg)"/>
+  <line x1="118" y1="176" x2="184" y2="232" marker-end="url(#ah-svg)"/>
+
+  <!-- ===== attention heads ===== -->
+  <rect x="190" y="50" width="156" height="52" rx="7" fill="currentColor" fill-opacity=".06" stroke-opacity=".6"/>
+  <rect x="190" y="111" width="156" height="52" rx="7" fill="currentColor" fill-opacity=".06" stroke-opacity=".6"/>
+  <rect x="190" y="206" width="156" height="52" rx="7" fill="currentColor" fill-opacity=".06" stroke-opacity=".6"/>
+  <text x="268" y="71" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">Head 1</text>
+  <text x="268" y="88" text-anchor="middle" font-size="9.5" opacity=".75" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">Q, K, V → Attn</text>
+  <text x="268" y="132" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">Head 2</text>
+  <text x="268" y="149" text-anchor="middle" font-size="9.5" opacity=".75" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">Q, K, V → Attn</text>
+  <text x="268" y="193" text-anchor="middle" font-size="15" opacity=".65" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">⋮</text>
+  <text x="268" y="227" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">Head h</text>
+  <text x="268" y="244" text-anchor="middle" font-size="9.5" opacity=".75" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">Q, K, V → Attn</text>
+
+  <!-- ===== heads to concat ===== -->
+  <line x1="346" y1="76" x2="416" y2="124" marker-end="url(#ah-svg)"/>
+  <line x1="346" y1="137" x2="416" y2="157" marker-end="url(#ah-svg)"/>
+  <line x1="346" y1="232" x2="416" y2="206" marker-end="url(#ah-svg)"/>
+
+  <!-- ===== concat ===== -->
+  <rect x="422" y="72" width="94" height="192" rx="7" fill="currentColor" fill-opacity=".06" stroke-opacity=".6"/>
+  <text x="469" y="156" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">Concat</text>
+  <text x="469" y="175" text-anchor="middle" font-size="9.5" opacity=".75" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">h · d_v</text>
+
+  <!-- ===== concat to linear projection ===== -->
+  <line x1="516" y1="168" x2="562" y2="168" marker-end="url(#ah-svg)"/>
+
+  <!-- ===== output projection ===== -->
+  <rect x="568" y="132" width="118" height="72" rx="7" fill="currentColor" fill-opacity=".06" stroke-opacity=".6"/>
+  <text x="627" y="160" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">W_O</text>
+  <text x="627" y="178" text-anchor="middle" font-size="9" opacity=".75" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">(h · d_v) × d</text>
+  <text x="627" y="192" text-anchor="middle" font-size="9" opacity=".75" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">linear projection</text>
+
+  <!-- ===== projection to output ===== -->
+  <line x1="686" y1="168" x2="732" y2="168" marker-end="url(#ah-svg)"/>
+
+  <!-- ===== output vector ===== -->
+  <rect x="738" y="142" width="128" height="52" rx="7" fill="currentColor" fill-opacity=".06" stroke-opacity=".6"/>
+  <text x="802" y="164" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">Output</text>
+  <text x="802" y="181" text-anchor="middle" font-size="9.5" opacity=".75" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">N × d</text>
+
+  <!-- caption: last, LTR isolate -->
+  <g direction="ltr" style="unicode-bidi:isolate">
+    <text x="450" y="26" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor" stroke="none">Multi-Head Attention — input → heads → concat → linear projection → output</text>
+  </g>
+</svg></figure>
+<h2 id="۴-بلاک-ترانسفورمر-transformer-block" dir="auto">۴. بلاک ترانسفورمر<span class="h-en" dir="ltr">Transformer Block</span></h2>
+<h3 id="۴-۱-اجزای-اصلی-بلاک" dir="rtl" lang="fa">۴.۱. اجزای اصلی بلاک</h3>
+<p dir="rtl" lang="fa">یک بلاک ترانسفورمر از چند جزء کلیدی تشکیل می‌شود که در جدول زیر نقش هرکدام آمده است:</p>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">جزء</th><th dir="rtl" lang="fa">نقش</th><th dir="rtl" lang="fa">توضیح کوتاه</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">نرمال‌سازی لایه (LayerNorm)</td><td dir="rtl" lang="fa">پایدارسازی مقادیر و تسهیل آموزش</td><td dir="rtl" lang="fa">محاسبهٔ z-score به‌ازای هر نمونه روی ویژگی‌های همان نمونه</td></tr><tr><td dir="auto">اتصال باقی‌مانده (Residual Connection)</td><td dir="rtl" lang="fa">حفظ اطلاعات ورودی و عبور بهتر گرادیان</td><td dir="rtl" lang="fa">افزودن ورودی زیرلایه به خروجی آن</td></tr><tr><td dir="auto">توجه چندسره (Multi-Head Attention)</td><td dir="rtl" lang="fa">ترکیب اطلاعات میان توکن‌ها</td><td dir="rtl" lang="fa">هر توکن به همهٔ توکن‌های بافت توجه می‌کند</td></tr><tr><td dir="rtl" lang="fa">شبکهٔ پیش‌خور (FFN)</td><td dir="rtl" lang="fa">تبدیل موضعی هر توکن</td><td dir="rtl" lang="fa">دو لایهٔ خطی با تابع فعال‌سازی ReLU یا GELU</td></tr></tbody></table></div>
+<p dir="rtl" lang="fa">نرمال‌سازی لایه به‌ازای هر نمونه (که در این‌جا هر توکن یک نمونه است) میانگین و واریانس ویژگی‌ها را محاسبه و مقادیر را z-score می‌کند:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math"><span class="m-text">LayerNorm</span>(x) = <span class="frac"><span class="frac-n">x - μ</span><span class="frac-d">σ</span></span></span></div></div>
+<p dir="rtl" lang="fa">که در آن <span class="math">μ</span> میانگین و <span class="math">σ</span> انحراف معیار ویژگی‌های همان نمونه‌اند.</p>
+<p dir="rtl" lang="fa">شبکهٔ پیش‌خور دو لایهٔ خطی دارد و بین آن‌ها تابع فعال‌سازی غیرخطی ReLU یا GELU اعمال می‌شود؛ در رابطهٔ زیر ReLU به‌صورت <span class="math"><span class="m-text">max</span>(0, ·)</span> نمایش داده شده است.</p>
+<h3 id="۴-۲-جریان-پیش-نرمال-سازی-pre-layernorm" dir="rtl" lang="fa">۴.۲. جریان پیش‌نرمال‌سازی (Pre-LayerNorm)</h3>
+<p dir="rtl" lang="fa">در معماری Pre-LayerNorm، نرمال‌سازی لایه پیش از هر زیرلایه اعمال می‌شود و خروجی زیرلایه به ورودی آن اضافه می‌شود. در یادداشت‌های جلسه این جریان با عنوان «معادلات میانی <span class="math">T<sub>1</sub></span> تا <span class="math">T<sub>5</sub></span>» معرفی شده است؛ در متن منبع با همین عنوان، شش رابطه تا خروجی نهایی <span class="math">H</span> آمده که در ادامه عیناً بازتاب یافته است:</p>
+<div class="math-block" dir="ltr"><div class="math-row math-label">معادلهٔ ۱ — نرمال‌سازی ورودی</div><div class="math-row"><span class="math">T<sub>1</sub> = <span class="m-text">LayerNorm</span>(X)</span></div><div class="math-row math-label">معادلهٔ ۲ — اعمال توجه چندسره</div><div class="math-row"><span class="math">T<sub>2</sub> = <span class="m-text">MultiHeadAttention</span>(T<sub>1</sub>)</span></div><div class="math-row math-label">معادلهٔ ۳ — اتصال باقی‌ماندهٔ اول</div><div class="math-row"><span class="math">T<sub>3</sub> = X + T<sub>2</sub></span></div><div class="math-row math-label">معادلهٔ ۴ — نرمال‌سازی دوباره</div><div class="math-row"><span class="math">T<sub>4</sub> = <span class="m-text">LayerNorm</span>(T<sub>3</sub>)</span></div><div class="math-row math-label">معادلهٔ ۵ — شبکهٔ پیش‌خور دولایه</div><div class="math-row"><span class="math">T<sub>5</sub> = <span class="m-text">FFN</span>(T<sub>4</sub>) = <span class="m-text">max</span>(0, T<sub>4</sub> W<sub>1</sub> + b<sub>1</sub>) W<sub>2</sub> + b<sub>2</sub></span></div><div class="math-row math-label">معادلهٔ ۶ — خروجی نهایی بلاک</div><div class="math-row"><span class="math">H = T<sub>3</sub> + T<sub>5</sub></span></div></div>
+<div class="callout callout--note"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span>نقش اتصال باقی‌مانده و Pre-LayerNorm</span><span class="co-label">Note</span></div><div class="callout-body"><p dir="rtl" lang="fa">در این ساختار، <span class="math">T<sub>3</sub> = X + T<sub>2</sub></span> و <span class="math">H = T<sub>3</sub> + T<sub>5</sub></span> مسیر عبور مستقیم اطلاعات و گرادیان را فراهم می‌کنند و نرمال‌سازی پیش از زیرلایه‌ها (<span class="math">T<sub>1</sub></span> و <span class="math">T<sub>4</sub></span>) مقیاس ورودی هر زیرلایه را کنترل می‌کند.</p></div></div>
+<h2 id="۵-امبدینگ-موقعیتی-positional-embeddings" dir="auto">۵. امبدینگ موقعیتی<span class="h-en" dir="ltr">Positional Embeddings</span></h2>
+<p dir="rtl" lang="fa">مکانیزم خودتوجهی نسبت به جایگشت توکن‌ها ناوردا (Permutation Invariant) است؛ یعنی اگر ترتیب توکن‌های ورودی جابه‌جا شود، محاسبهٔ خودتوجهی بدون افزودن اطلاعات اضافی نمی‌تواند تفاوت ترتیب را تشخیص دهد. برای همین در ترانسفورمر اطلاعات موقعیت هر توکن به امبدینگ آن افزوده می‌شود:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">e<sub>i</sub> = <span class="m-text">TokenEmbedding</span>(w<sub>i</sub>) + <span class="m-text">PositionalEmbedding</span>(i)</span></div></div>
+<p dir="rtl" lang="fa">که در آن <span class="math">w<sub>i</sub></span> توکن موجود در موقعیت <span class="math">i</span> است. امبدینگ موقعیتی می‌تواند با توابع سینوسی و کسینوسی با فرکانس‌های مختلف ساخته شود یا به‌صورت پارامترهای قابل یادگیری (Learnable Parameters) در طول آموزش به دست آید.</p>
+<div class="callout callout--definition"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v18"/></svg></span><span>امبدینگ موقعیتی (Positional Embedding)</span><span class="co-label">Definition</span></div><div class="callout-body"><p dir="rtl" lang="fa">بردار یا مجموعه‌ای از مقادیر که اطلاعات ترتیب و موقعیت توکن <span class="math">i</span> را به امبدینگ واژهٔ <span class="math">w<sub>i</sub></span> اضافه می‌کند تا مدل خودتوجهی که نسبت به جایگشت ناورداست، ترتیب توکن‌ها را نیز درک کند.</p></div></div>
+<h2 id="۶-فرم-ماتریسی-و-ماسک-علی-matrix-form-causal-masking" dir="auto">۶. فرم ماتریسی و ماسک علی<span class="h-en" dir="ltr">Matrix Form &amp; Causal Masking</span></h2>
+<h3 id="۶-۱-فرم-ماتریسی-خودتوجهی" dir="rtl" lang="fa">۶.۱. فرم ماتریسی خودتوجهی</h3>
+<p dir="rtl" lang="fa">با قرار دادن بردارهای پرس‌وجو، کلید و مقدار در سطرهای ماتریس‌های <span class="math">Q</span>، <span class="math">K</span> و <span class="math">V</span>، فرم ماتریسی توجه ضرب نقطه‌ای مقیاس‌شده چنین است:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math"><span class="m-text">Attention</span>(Q, K, V) = <span class="m-text">Softmax</span>(<span class="frac"><span class="frac-n">Q K<sup>ᵀ</sup></span><span class="frac-d"><span class="sqrt">√<span class="sqrt-arg">d<sub>k</sub></span></span></span></span>) V</span></div></div>
+<p dir="rtl" lang="fa">در این فرم، اگر تعداد توکن‌ها <span class="math">N</span> باشد، ماتریس‌های <span class="math">Q</span> و <span class="math">K</span> ابعاد <span class="math">N × d<sub>k</sub></span> و ماتریس <span class="math">V</span> ابعاد <span class="math">N × d<sub>v</sub></span> دارند؛ حاصل‌ضرب <span class="math">Q K<sup>ᵀ</sup></span> ماتریس امتیازهای <span class="math">N × N</span> می‌سازد و خروجی نهایی ابعاد <span class="math">N × d<sub>v</sub></span> خواهد داشت. Softmax روی هر سطر (برای هر توکن پرس‌وجو) اعمال می‌شود.</p>
+<h3 id="۶-۲-ماسک-علی-و-جلوگیری-از-نشت-داده" dir="rtl" lang="fa">۶.۲. ماسک علی و جلوگیری از نشت داده</h3>
+<p dir="rtl" lang="fa">در مدل‌های decoder-only برای تولید متن، هر توکن فقط باید به توکن‌های پیش از خود (و خودش) دسترسی داشته باشد و نباید توکن‌های آینده را ببیند؛ در غیر این صورت مدل در هنگام آموزش پاسخ‌های آینده را می‌بیند و نشت داده (Data Leakage) رخ می‌دهد.</p>
+<p dir="rtl" lang="fa">برای اعمال این محدودیت، یک ماسک پایین‌مثلثی (Lower-Triangular Mask) به امتیازهای <span class="math">Q K<sup>ᵀ</sup> / <span class="sqrt">√<span class="sqrt-arg">d<sub>k</sub></span></span></span> اضافه می‌شود، پیش از آن‌که Softmax اعمال شود:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">M<sub>i,j</sub> = 0 <span class="m-sp"></span> <span class="m-text">for </span> j ≤ i</span></div></div>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">M<sub>i,j</sub> = -∞ <span class="m-sp"></span> <span class="m-text">for </span> j &gt; i</span></div></div>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">موقعیت کلید نسبت به پرس‌وجو</th><th dir="rtl" lang="fa">مقدار ماسک</th><th dir="rtl" lang="fa">نتیجه پس از Softmax</th></tr></thead><tbody><tr><td dir="ltr" lang="en"><span class="math">j ≤ i</span></td><td dir="auto"><span class="math">0</span></td><td dir="rtl" lang="fa">امتیاز بدون تغییر باقی می‌ماند</td></tr><tr><td dir="ltr" lang="en"><span class="math">j &gt; i</span></td><td dir="ltr" lang="en"><span class="math">-∞</span></td><td dir="rtl" lang="fa">چون <span class="math">e<sup>-∞</sup> → 0</span>، وزن توجه صفر می‌شود</td></tr></tbody></table></div>
+<div class="callout callout--warning"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.8 19.2A1.2 1.2 0 0 0 3.9 21h16.2a1.2 1.2 0 0 0 1.1-1.8L12 3Z"/><path d="M12 9v5"/><circle cx="12" cy="17.4" r=".8" fill="currentColor" stroke="none"/></svg></span><span>چرا ماسک پیش از Softmax اعمال می‌شود؟</span><span class="co-label">Caution</span></div><div class="callout-body"><p dir="rtl" lang="fa">اگر ماسک پس از Softmax اعمال می‌شد، وزن‌ها دیگر روی ۱ جمع نمی‌شدند و نرمال‌سازی صحیح نبود. با افزودن <span class="math">-∞</span> به امتیازهای آینده پیش از Softmax و استفاده از <span class="math">e<sup>-∞</sup> = 0</span>، وزن توکن‌های آینده دقیقاً صفر می‌شود و مجموع وزن‌های مجاز همچنان ۱ می‌ماند.</p></div></div>
+<h2 id="۷-لایه-unembedding-و-راهبردهای-رمزگشایی-unembedding-decoding-strategies" dir="auto">۷. لایهٔ Unembedding و راهبردهای رمزگشایی<span class="h-en" dir="ltr">Unembedding &amp; Decoding Strategies</span></h2>
+<h3 id="۷-۱-از-بردار-پنهان-به-logits" dir="rtl" lang="fa">۷.۱. از بردار پنهان به Logits</h3>
+<p dir="rtl" lang="fa">خروجی نهایی بلاک ترانسفورمر ماتریس وضعیت‌های پنهان <span class="math">H</span> با ابعاد <span class="math">N × d</span> است. برای تبدیل این بردارها به توزیع احتمال روی واژگان، <span class="math">H</span> در ماتریس <span class="math">W<sub><span class="m-text">unembed</span></sub></span> با ابعاد <span class="math">|V| × d</span> ضرب می‌شود (در قالب ماتریسی با ترانهاده آن) و ماتریس لاجیت‌ها (Logits) با ابعاد <span class="math">N × |V|</span> به دست می‌آید:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">Z = H W<sub><span class="m-text">unembed</span></sub><sup>ᵀ</sup></span></div></div>
+<p dir="rtl" lang="fa">هر سطر از <span class="math">Z</span> شامل لاجیت‌های یک موقعیت برای تمام واژگان واژگان است که پس از Softmax به احتمال هر توکن تبدیل می‌شود.</p>
+<h3 id="۷-۲-نمونه-برداری-با-دما" dir="rtl" lang="fa">۷.۲. نمونه‌برداری با دما</h3>
+<p dir="rtl" lang="fa">برای کنترل تیز یا صاف بودن توزیع احتمال در تولید متن، لاجیت‌ها پیش از Softmax بر یک پارامتر دما <span class="math">τ</span> تقسیم می‌شوند:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">P(w<sub>i</sub>) = <span class="frac"><span class="frac-n"><span class="m-text">exp</span>(z<sub>i</sub> / τ)</span><span class="frac-d"><span class="m-op">∑</span><sub>j</sub> <span class="m-text">exp</span>(z<sub>j</sub> / τ)</span></span></span></div></div>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">دما</th><th dir="rtl" lang="fa">رفتار توزیع</th><th dir="rtl" lang="fa">کاربرد و ریسک</th></tr></thead><tbody><tr><td dir="ltr" lang="en"><span class="math">τ → 0</span></td><td dir="rtl" lang="fa">توزیع تیز و تقریباً قطعی؛ معادل حریصانه (Greedy / Deterministic)</td><td dir="rtl" lang="fa">استخراج اطلاعات (Extraction)، کد و پاسخ‌دهی دقیق (Exact QA)</td></tr><tr><td dir="auto"><span class="math">τ = 1.0</span></td><td dir="rtl" lang="fa">Softmax استاندارد با تعادل بین تنوع و دقت</td><td dir="rtl" lang="fa">حالت متعادل برای تولید عمومی</td></tr><tr><td dir="auto"><span class="math">τ &gt; 1.0</span></td><td dir="rtl" lang="fa">توزیع صاف‌تر و نزدیک‌تر به یکنواخت؛ افزایش تنوع</td><td dir="rtl" lang="fa">نوشتن خلاقانه و داستان‌نویسی، با خطر تولید متن نامرتبط</td></tr></tbody></table></div>
+<div class="callout callout--example"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"/></svg></span><span>اثر دما بر انتخاب توکن</span><span class="co-label">Example</span></div><div class="callout-body"><p dir="rtl" lang="fa">اگر یک لاجیت به‌طور مشخص بزرگ‌تر از بقیه باشد، در <span class="math">τ → 0</span> عملاً همان توکن انتخاب می‌شود. با افزایش <span class="math">τ &gt; 1.0</span>، اختلاف لاجیت‌ها نسبت به دما کوچک‌تر می‌شود و توزیع به حالت یکنواخت نزدیک‌تر می‌شود؛ بنابراین توکن‌های کم‌احتمال‌تر شانس بیشتری برای انتخاب پیدا می‌کنند.</p></div></div>
+<h3 id="۷-۳-قیاس-با-تبرید-شبیه-سازی-شده" dir="rtl" lang="fa">۷.۳. قیاس با تبرید شبیه‌سازی‌شده</h3>
+<p dir="rtl" lang="fa">پارامتر دما در تولید متن با دما در الگوریتم تبرید شبیه‌سازی‌شده (Simulated Annealing) قیاس می‌شود: دمای بالا باعث کاوش بیشتر و تصادفی‌تر شدن انتخاب‌ها می‌شود و کاهش دما به تدریج انتخاب‌ها را قطعی‌تر و متمرکزتر می‌کند.</p>
+<h2 id="۸-پیش-آموزش-خودنظارتی-self-supervised-pre-training" dir="auto">۸. پیش‌آموزش خودنظارتی<span class="h-en" dir="ltr">Self-Supervised Pre-Training</span></h2>
+<h3 id="۸-۱-پیش-بینی-توکن-بعدی" dir="rtl" lang="fa">۸.۱. پیش‌بینی توکن بعدی</h3>
+<p dir="rtl" lang="fa">ترانسفورمرهای زبانی با پیش‌آموزش خودنظارتی (Self-Supervised Pre-Training) و از طریق پیش‌بینی توکن بعدی (Next-Token Prediction) آموزش می‌بینند. در این روش، خودِ داده به‌عنوان ناظر (Supervisor) عمل می‌کند: پیشوند متن <span class="math">w<sub>1</sub>, …, w<sub>t-1</sub></span> به‌عنوان ورودی داده می‌شود و توکن واقعی <span class="math">w<sub>t</sub></span> از همان متن به‌عنوان هدف پیش‌بینی استفاده می‌شود؛ بنابراین به برچسب‌گذاری دستی انسانی نیازی نیست.</p>
+<h3 id="۸-۲-تابع-زیان-و-به-روزرسانی-پارامترها" dir="rtl" lang="fa">۸.۲. تابع زیان و به‌روزرسانی پارامترها</h3>
+<p dir="rtl" lang="fa">در یادداشت‌های جلسه، تابع زیان آنتروپی متقاطع پیش‌بینی توکن بعدی با نماد <span class="math">L<sub><span class="m-text">NTK</span></sub></span> نمایش داده شده است:</p>
+<div class="math-block" dir="ltr"><div class="math-row"><span class="math">L<sub><span class="m-text">NTK</span></sub> = -<span class="frac"><span class="frac-n">1</span><span class="frac-d">N</span></span> <span class="m-op">∑</span><sub>t=1</sub><sup>N</sup> <span class="m-text">log</span> P(w<sub>t</sub> <span class="m-mid">|</span> w<sub>1</sub>, …, w<sub>t-1</sub>)</span></div></div>
+<p dir="rtl" lang="fa">که در آن <span class="math">N</span> تعداد توکن‌ها و <span class="math">P(w<sub>t</sub> <span class="m-mid">|</span> w<sub>1</sub>, …, w<sub>t-1</sub>)</span> احتمال پیش‌بینی‌شدهٔ مدل برای توکن بعدی است. با انتشار به عقب (Backpropagation) گرادیان این تابع زیان محاسبه می‌شود و همهٔ پارامترهای مدل—از جمله <span class="math">W<sub>Q</sub></span>، <span class="math">W<sub>K</sub></span>، <span class="math">W<sub>V</sub></span>، <span class="math">W<sub>O</sub></span>، <span class="math">W<sub>1</sub></span>، <span class="math">W<sub>2</sub></span> و <span class="math">W<sub><span class="m-text">unembed</span></sub></span>—به‌روزرسانی می‌شوند.</p>
+<div class="callout callout--note"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span>چرا خودنظارتی؟</span><span class="co-label">Note</span></div><div class="callout-body"><p dir="rtl" lang="fa">در پیش‌بینی توکن بعدی، ورودی و برچسب هر دو از یک توالی متنی می‌آیند: ابتدای جمله ورودی و توکن بعدی هدف است. به همین دلیل داده‌های بدون برچسب انسانی کافی‌اند و این روش «خودنظارتی» نامیده می‌شود.</p></div></div>
+<h2 id="۹-پرسش-و-پاسخ-خودآزمایی-self-check-q-a" dir="rtl" lang="fa">۹. پرسش و پاسخ خودآزمایی<span class="h-en" dir="ltr">Self-Check Q&amp;A</span></h2>
+<div class="qa-list">
+<details class="qa"><summary><span>چرا در توجه ضرب نقطه‌ای مقیاس‌شده، امتیازها بر <span class="math"><span class="sqrt">√<span class="sqrt-arg">d<sub>k</sub></span></span></span> تقسیم می‌شوند؟</span></summary><div class="qa-a" dir="rtl" lang="fa">چون با بزرگ شدن بعد بردارهای کلید، حاصل‌ضرب نقطه‌ای مقادیر بزرگ تولید می‌کند و Softmax را به ناحیهٔ اشباع می‌برد که در آن گرادیان‌ها بسیار کوچک می‌شوند. تقسیم بر <span class="math"><span class="sqrt">√<span class="sqrt-arg">d<sub>k</sub></span></span></span> واریانس امتیازها را تقریباً ۱ نگه می‌دارد و از اشباع Softmax جلوگیری می‌کند.</div></details>
+<details class="qa"><summary><span>چرا به‌جای یک سر توجه از توجه چندسره استفاده می‌کنیم؟</span></summary><div class="qa-a" dir="rtl" lang="fa">یک سر توجه تنها یک نوع رابطه را استخراج می‌کند، در حالی که زبان هم‌زمان روابط نحوی، معنایی و مرجعی دارد. با استفاده از چند سر و ماتریس‌های تصویر مستقل، مدل می‌تواند هم‌زمان به جنبه‌های مختلف وابستگی میان توکن‌ها توجه کند و خروجی سرها پس از الحاق با <span class="math">W<sub>O</sub></span> ترکیب می‌شود.</div></details>
+<details class="qa"><summary><span>چرا به امبدینگ واژه، امبدینگ موقعیتی اضافه می‌کنیم؟</span></summary><div class="qa-a" dir="rtl" lang="fa">زیرا خودتوجهی نسبت به جایگشت توکن‌ها ناورداست و بدون اطلاعات موقعیت، ترتیب کلمات را تشخیص نمی‌دهد. افزودن <span class="math"><span class="m-text">PositionalEmbedding</span>(i)</span> به <span class="math"><span class="m-text">TokenEmbedding</span>(w<sub>i</sub>)</span> ترتیب توکن‌ها را به مدل می‌رساند؛ این امبدینگ می‌تواند با توابع سینوسی/کسینوسی با فرکانس‌های مختلف یا به‌صورت پارامترهای قابل یادگیری باشد.</div></details>
+<details class="qa"><summary><span>چرا در مدل‌های decoder-only از ماسک علی استفاده می‌شود؟</span></summary><div class="qa-a" dir="rtl" lang="fa">چون در تولید متن، توکن‌ها نباید به توکن‌های آینده دسترسی داشته باشند؛ در غیر این صورت نشت داده رخ می‌دهد و مدل در آموزش پاسخ‌های آینده را می‌بیند. ماسک پایین‌مثلثی مقدار <span class="math">0</span> را برای <span class="math">j ≤ i</span> و <span class="math">-∞</span> را برای <span class="math">j &gt; i</span> به امتیازها پیش از Softmax اضافه می‌کند؛ در نتیجه <span class="math">e<sup>-∞</sup> → 0</span> و وزن توکن‌های آینده صفر می‌شود.</div></details>
+<details class="qa"><summary><span>پارامتر دما در نمونه‌برداری از توزیع لاجیت‌ها چه اثری دارد؟</span></summary><div class="qa-a" dir="rtl" lang="fa">دما مقادیر لاجیت‌ها را پیش از Softmax بر <span class="math">τ</span> تقسیم می‌کند. با <span class="math">τ → 0</span> توزیع تیز و حریصانه (قطعی) می‌شود؛ در <span class="math">τ = 1.0</span> Softmax استاندارد و متعادل داریم؛ و با <span class="math">τ &gt; 1.0</span> توزیع صاف‌تر و نزدیک‌تر به یکنواخت می‌شود که تنوع بیشتری می‌دهد اما ممکن است متن نامرتبط تولید کند. این رفتار با دما در تبرید شبیه‌سازی‌شده قیاس می‌شود.</div></details>
+</div>
+<h2 id="۱۰-واژه-نامه-glossary" dir="rtl" lang="fa">۱۰. واژه‌نامه<span class="h-en" dir="ltr">Glossary</span></h2>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">فارسی</th><th dir="ltr" lang="en">English</th><th dir="rtl" lang="fa">توضیح کوتاه</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">خودتوجهی</td><td dir="ltr" lang="en">Self-Attention</td><td dir="rtl" lang="fa">مکانیزم برداری وزن‌دهی وابستگی هر توکن به همهٔ توکن‌های جمله از روی شباهت Query و Key</td></tr><tr><td dir="rtl" lang="fa">توجه ضرب نقطه‌ای مقیاس‌شده</td><td dir="ltr" lang="en">Scaled Dot-Product Attention</td><td dir="rtl" lang="fa">محاسبهٔ وزن‌های توجه با حاصل‌ضرب داخلی Q و K، تقسیم بر <span class="math"><span class="sqrt">√<span class="sqrt-arg">d<sub>k</sub></span></span></span> و Softmax</td></tr><tr><td dir="rtl" lang="fa">پرس‌وجو</td><td dir="ltr" lang="en">Query (Q)</td><td dir="rtl" lang="fa">بردار تصویرشدهٔ توکن جاری برای جست‌وجوی اطلاعات در بافت</td></tr><tr><td dir="rtl" lang="fa">کلید</td><td dir="ltr" lang="en">Key (K)</td><td dir="rtl" lang="fa">بردار تصویرشدهٔ هر توکن برای مقایسه و شباهت‌سنجی با Query</td></tr><tr><td dir="rtl" lang="fa">مقدار</td><td dir="ltr" lang="en">Value (V)</td><td dir="rtl" lang="fa">بردار محتوای هر توکن که با وزن‌های توجه ترکیب می‌شود</td></tr><tr><td dir="rtl" lang="fa">توجه چندسره</td><td dir="ltr" lang="en">Multi-Head Attention</td><td dir="rtl" lang="fa">اعمال هم‌زمان چند سر توجه مستقل برای استخراج روابط نحوی، معنایی و مرجعی</td></tr><tr><td dir="rtl" lang="fa">سر توجه</td><td dir="ltr" lang="en">Attention Head</td><td dir="rtl" lang="fa">یک نمونهٔ مستقل از توجه با ماتریس‌های تصویر مخصوص خود</td></tr><tr><td dir="rtl" lang="fa">نرمال‌سازی لایه</td><td dir="ltr" lang="en">LayerNorm</td><td dir="rtl" lang="fa">نرمال‌سازی z-score به‌ازای هر نمونه روی ویژگی‌های همان نمونه</td></tr><tr><td dir="rtl" lang="fa">اتصال باقی‌مانده</td><td dir="ltr" lang="en">Residual Connection</td><td dir="rtl" lang="fa">افزودن ورودی زیرلایه به خروجی آن برای حفظ اطلاعات و تسهیل گرادیان</td></tr><tr><td dir="rtl" lang="fa">شبکهٔ پیش‌خور</td><td dir="ltr" lang="en">Feed-Forward Network (FFN)</td><td dir="rtl" lang="fa">دو لایهٔ خطی با تابع فعال‌سازی ReLU یا GELU برای تبدیل موضعی هر توکن</td></tr><tr><td dir="rtl" lang="fa">پیش‌نرمال‌سازی</td><td dir="ltr" lang="en">Pre-LayerNorm</td><td dir="rtl" lang="fa">اعمال LayerNorm پیش از هر زیرلایه در بلاک ترانسفورمر</td></tr><tr><td dir="rtl" lang="fa">امبدینگ موقعیتی</td><td dir="ltr" lang="en">Positional Embedding</td><td dir="rtl" lang="fa">افزودن اطلاعات موقعیت توکن به امبدینگ واژه برای شکستن ناوردایی جایگشتی</td></tr><tr><td dir="rtl" lang="fa">ناوردایی جایگشتی</td><td dir="ltr" lang="en">Permutation Invariance</td><td dir="rtl" lang="fa">عدم تغییر خروجی خودتوجهی خالص با جابه‌جایی ترتیب توکن‌ها</td></tr><tr><td dir="rtl" lang="fa">ماسک علی</td><td dir="ltr" lang="en">Causal Mask</td><td dir="rtl" lang="fa">ماسک پایین‌مثلثی برای جلوگیری از دسترسی توکن به توکن‌های آینده</td></tr><tr><td dir="rtl" lang="fa">نشت داده</td><td dir="ltr" lang="en">Data Leakage</td><td dir="rtl" lang="fa">دیدن پاسخ‌های آینده توسط مدل در آموزش که باعث تقلب و افت تعمیم می‌شود</td></tr><tr><td dir="rtl" lang="fa">لایهٔ بازنگاشت به واژگان</td><td dir="ltr" lang="en">Unembedding Layer</td><td dir="rtl" lang="fa">تبدیل وضعیت‌های پنهان به لاجیت‌های روی واژگان با ماتریس <span class="math">W<sub><span class="m-text">unembed</span></sub></span></td></tr><tr><td dir="rtl" lang="fa">لاجیت</td><td dir="ltr" lang="en">Logits</td><td dir="rtl" lang="fa">مقادیر خام پیش از Softmax برای هر واژه در واژگان</td></tr><tr><td dir="rtl" lang="fa">نمونه‌برداری با دما</td><td dir="ltr" lang="en">Temperature Sampling</td><td dir="rtl" lang="fa">تنظیم تیزی یا صافی توزیع احتمال با تقسیم لاجیت‌ها بر <span class="math">τ</span></td></tr><tr><td dir="rtl" lang="fa">تبرید شبیه‌سازی‌شده</td><td dir="ltr" lang="en">Simulated Annealing</td><td dir="rtl" lang="fa">الگوریتمی با پارامتر دما که در دمای بالا کاوش و با کاهش دما انتخاب را قطعی‌تر می‌کند</td></tr><tr><td dir="rtl" lang="fa">پیش‌آموزش خودنظارتی</td><td dir="ltr" lang="en">Self-Supervised Pre-Training</td><td dir="rtl" lang="fa">آموزش مدل با پیش‌بینی توکن بعدی از روی خود داده، بدون نیاز به برچسب انسانی</td></tr><tr><td dir="rtl" lang="fa">پیش‌بینی توکن بعدی</td><td dir="ltr" lang="en">Next-Token Prediction</td><td dir="rtl" lang="fa">پیش‌بینی <span class="math">w<sub>t</sub></span> با داشتن پیشوند <span class="math">w<sub>1</sub>, …, w<sub>t-1</sub></span> به‌عنوان هدف آموزش</td></tr><tr><td dir="rtl" lang="fa">آنتروپی متقاطع</td><td dir="ltr" lang="en">Cross-Entropy Loss</td><td dir="rtl" lang="fa">تابع زیان منفی لگاریتم احتمال توکن صحیح برای آموزش مدل زبانی</td></tr></tbody></table></div>
+      </div>
+
+      <div class="session-foot-note">
+        این صفحه یادداشت مطالعاتی دانشجویان بر اساس جلسهٔ کلاس است و جایگزین اعلام‌های رسمی استاد نیست.
+        منبع اصلی درس: <span dir="ltr">Jurafsky &amp; Martin, Speech and Language Processing (3rd ed. draft)</span>.
+        برای اصلاح یا تکمیل یادداشت‌ها، از طریق مخزن گیت‌هاب اقدام کنید.
+      </div>
+
+      <nav class="session-nav" aria-label="ناوبری جلسات">
+        <a class="prev" href="session-11.html"><span class="sn-label">جلسهٔ قبل</span><span class="sn-title">جلسه ۱۱ — شباهت گرافی وردنت، LSTM/GRU و مکانیزم توجه</span></a>
+        <a class="next" href="session-13.html"><span class="sn-label">جلسهٔ بعد</span><span class="sn-title">جلسه ۱۳ — معماری‌های ترانسفورمر، BERT و پس‌آموزش</span></a>
+      </nav>
+    </article>
+
+    <aside class="toc" data-toc aria-label="فهرست مطالب">
+      <div class="toc-title">در این صفحه</div>
+      <ol><li><a href="#۱-از-rnn-به-خودتوجهی-from-rnn-to-self-attention">۱. از RNN به خودتوجهی</a></li>
+<li class="toc-sub"><a href="#۱-۱-وضعیت-پنهان-در-rnn-و-دو-چالش-اصلی">۱.۱. وضعیت پنهان در RNN و دو چالش اصلی</a></li>
+<li class="toc-sub"><a href="#۱-۲-تعریف-خودتوجهی">۱.۲. تعریف خودتوجهی</a></li>
+<li><a href="#۲-توجه-ضرب-نقطه-ای-مقیاس-شده-scaled-dot-product-self-attention">۲. توجه ضرب نقطه‌ای مقیاس‌شده</a></li>
+<li class="toc-sub"><a href="#۲-۱-تصویر-خطی-به-query-key-و-value">۲.۱. تصویر خطی به Query، Key و Value</a></li>
+<li class="toc-sub"><a href="#۲-۲-امتیاز-شباهت-و-مقیاس-بندی-با-sqrt-d_k">۲.۲. امتیاز شباهت و مقیاس‌بندی با $\sqrt{d_k}$</a></li>
+<li class="toc-sub"><a href="#۲-۳-وزن-های-softmax-و-جمع-وزن-دار">۲.۳. وزن‌های Softmax و جمع وزن‌دار</a></li>
+<li><a href="#۳-توجه-چندسره-multi-head-attention">۳. توجه چندسره</a></li>
+<li class="toc-sub"><a href="#۳-۱-انگیزه">۳.۱. انگیزه</a></li>
+<li class="toc-sub"><a href="#۳-۲-فرمول-هر-سر-و-ترکیب-خروجی-ها">۳.۲. فرمول هر سر و ترکیب خروجی‌ها</a></li>
+<li><a href="#۴-بلاک-ترانسفورمر-transformer-block">۴. بلاک ترانسفورمر</a></li>
+<li class="toc-sub"><a href="#۴-۱-اجزای-اصلی-بلاک">۴.۱. اجزای اصلی بلاک</a></li>
+<li class="toc-sub"><a href="#۴-۲-جریان-پیش-نرمال-سازی-pre-layernorm">۴.۲. جریان پیش‌نرمال‌سازی (Pre-LayerNorm)</a></li>
+<li><a href="#۵-امبدینگ-موقعیتی-positional-embeddings">۵. امبدینگ موقعیتی</a></li>
+<li><a href="#۶-فرم-ماتریسی-و-ماسک-علی-matrix-form-causal-masking">۶. فرم ماتریسی و ماسک علی</a></li>
+<li class="toc-sub"><a href="#۶-۱-فرم-ماتریسی-خودتوجهی">۶.۱. فرم ماتریسی خودتوجهی</a></li>
+<li class="toc-sub"><a href="#۶-۲-ماسک-علی-و-جلوگیری-از-نشت-داده">۶.۲. ماسک علی و جلوگیری از نشت داده</a></li>
+<li><a href="#۷-لایه-unembedding-و-راهبردهای-رمزگشایی-unembedding-decoding-strategies">۷. لایهٔ Unembedding و راهبردهای رمزگشایی</a></li>
+<li class="toc-sub"><a href="#۷-۱-از-بردار-پنهان-به-logits">۷.۱. از بردار پنهان به Logits</a></li>
+<li class="toc-sub"><a href="#۷-۲-نمونه-برداری-با-دما">۷.۲. نمونه‌برداری با دما</a></li>
+<li class="toc-sub"><a href="#۷-۳-قیاس-با-تبرید-شبیه-سازی-شده">۷.۳. قیاس با تبرید شبیه‌سازی‌شده</a></li>
+<li><a href="#۸-پیش-آموزش-خودنظارتی-self-supervised-pre-training">۸. پیش‌آموزش خودنظارتی</a></li>
+<li class="toc-sub"><a href="#۸-۱-پیش-بینی-توکن-بعدی">۸.۱. پیش‌بینی توکن بعدی</a></li>
+<li class="toc-sub"><a href="#۸-۲-تابع-زیان-و-به-روزرسانی-پارامترها">۸.۲. تابع زیان و به‌روزرسانی پارامترها</a></li>
+<li><a href="#۹-پرسش-و-پاسخ-خودآزمایی-self-check-q-a">۹. پرسش و پاسخ خودآزمایی</a></li>
+<li><a href="#۱۰-واژه-نامه-glossary">۱۰. واژه‌نامه</a></li></ol>
+    </aside>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-brand" style="margin-bottom:14px">
+      <span class="brand-logo" aria-hidden="true"><img src="../assets/img/sbu-logo.svg" alt=""></span>
+      <span><strong>پردازش زبان‌های طبیعی</strong><span>NLP · SBU</span></span>
+    </div>
+    <div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0">
+      <span>© <span data-year>2026</span> — پردازش زبان‌های طبیعی · دانشگاه شهید بهشتی</span>
+      <span class="mono">NLP · SBU</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

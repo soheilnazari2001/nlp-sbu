@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>معماری‌های ترانسفورمر، BERT و پس‌آموزش — جلسه ۱۳ · پردازش زبان‌های طبیعی</title>
+<meta name="description" content="مرور سه خانوادهٔ معماری مدل‌های زبانی ترانسفورمری، مقایسهٔ BERT-Base و XLM-RoBERTa، راهبرد پوشاندن ۱۵٪ در MLM، چارچوب ارزیابی LLMها و چرخهٔ پس‌آموزش از پیش‌آموزش پیوسته تا SFT، LoR">
+<meta name="theme-color" content="#1d4ed8">
+<script>(function(){try{var t=localStorage.getItem("nlp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="icon" href="../assets/img/sbu-logo-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+<div class="read-progress" data-read-progress aria-hidden="true"><span></span></div>
+
+<header class="session-topbar">
+  <div class="container inner">
+    <span class="brand-logo brand-logo--sm" aria-hidden="true"><img src="../assets/img/sbu-logo.svg" alt=""></span>
+    <a class="back" href="../notes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg><span>یادداشت‌ها</span></a>
+    <div class="bar-title"><span class="mono">S۱۳</span>معماری‌های ترانسفورمر، BERT و پس‌آموزش</div>
+    <div class="actions">
+      <button class="icon-btn" type="button" data-print aria-label="چاپ صفحه" title="چاپ صفحه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="تغییر پوسته" title="تغییر پوسته"><svg data-icon-moon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg><svg data-icon-sun viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="container">
+  <div class="session-layout">
+    <article class="session-main">
+      <header class="session-hero">
+        <nav class="breadcrumb" aria-label="مسیر">
+          <a href="../index.html">خانه</a><span class="sep">/</span>
+          <a href="../notes.html">یادداشت جلسات</a><span class="sep">/</span>
+          <span>جلسه ۱۳</span>
+        </nav>
+        <div class="session-kicker">
+          <span class="badge badge--live">جلسه ۱۳</span>
+          <span class="tag tag--brand">پردازش زبان‌های طبیعی</span>
+        </div>
+        <h1>معماری‌های ترانسفورمر، BERT و پس‌آموزش</h1>
+        <div class="h1-en" dir="ltr">Transformer Architectures, BERT &amp; Post-Training</div>
+        <div class="session-summary"><strong>خلاصه: </strong>مرور سه خانوادهٔ معماری مدل‌های زبانی ترانسفورمری، مقایسهٔ BERT-Base و XLM-RoBERTa، راهبرد پوشاندن ۱۵٪ در MLM، چارچوب ارزیابی LLMها و چرخهٔ پس‌آموزش از پیش‌آموزش پیوسته تا SFT، LoRA و هم‌ترازی با ترجیح انسانی.</div>
+        <div class="session-meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>دکتر مهرنوش شمس‌فرد</span></span></div>
+      </header>
+
+      <details class="toc-mobile"><summary>فهرست مطالب</summary><ol><li><a href="#۱-سه-خانواده-معماری-مدل-های-ترانسفورمری-three-transformer-architecture-families">۱. سه خانوادهٔ معماری مدل‌های ترانسفورمری</a></li>
+<li><a href="#۲-مقایسه-bert-base-و-xlm-roberta-bert-base-vs-xlm-roberta">۲. مقایسهٔ BERT-Base و XLM-RoBERTa</a></li>
+<li><a href="#۳-راهبرد-پوشاندن-در-mlm-mlm-15-masking-strategy">۳. راهبرد پوشاندن در MLM</a></li>
+<li class="toc-sub"><a href="#۳-۱-چرا-۱۰-جایگزینی-با-واژه-تصادفی">۳.۱. چرا ۱۰٪ جایگزینی با واژهٔ تصادفی؟</a></li>
+<li class="toc-sub"><a href="#۳-۲-چرا-۱۰-بدون-تغییر">۳.۲. چرا ۱۰٪ بدون تغییر؟</a></li>
+<li class="toc-sub"><a href="#۳-۳-تابع-هزینه-mlm">۳.۳. تابع هزینهٔ MLM</a></li>
+<li><a href="#۴-چارچوب-ارزیابی-مدل-های-زبانی-بزرگ-llm-evaluation-framework">۴. چارچوب ارزیابی مدل‌های زبانی بزرگ</a></li>
+<li><a href="#۵-چرخه-پس-آموزش-post-training-lifecycle">۵. چرخهٔ پس‌آموزش</a></li>
+<li><a href="#۶-پرسش-و-پاسخ-خودآزمایی-self-check-q-a">۶. پرسش و پاسخ خودآزمایی</a></li>
+<li><a href="#۷-واژه-نامه-glossary">۷. واژه‌نامه</a></li></ol></details>
+
+      <div class="prose">
+<h2 id="۱-سه-خانواده-معماری-مدل-های-ترانسفورمری-three-transformer-architecture-families" dir="auto">۱. سه خانوادهٔ معماری مدل‌های ترانسفورمری<span class="h-en" dir="ltr">Three Transformer Architecture Families</span></h2>
+<p dir="rtl" lang="fa">مدل‌های زبانی مبتنی بر ترانسفورمر بر اساس ساختار توجه (Attention) و وظیفهٔ پیش‌آموزش به سه خانوادهٔ اصلی تقسیم می‌شوند: فقط رمزگشا (Decoder-Only)، فقط رمزگذار (Encoder-Only) و رمزگذار-رمزگشا (Encoder-Decoder).</p>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">خانواده</th><th dir="rtl" lang="fa">سازوکار توجه</th><th dir="rtl" lang="fa">وظیفهٔ آموزش</th><th dir="rtl" lang="fa">مدل‌های نمونه</th><th dir="rtl" lang="fa">کاربردها</th></tr></thead><tbody><tr><td dir="auto">فقط رمزگشا (Decoder-Only)</td><td dir="rtl" lang="fa">توجه علّی (Causal) از چپ به راست؛ هر توکن فقط توکن‌های قبلی را می‌بیند</td><td dir="auto">پیش‌بینی توکن بعدی (Next-Token Prediction)</td><td dir="auto">GPT-4، LLaMA، Claude، Mistral، DeepSeek</td><td dir="rtl" lang="fa">تولید خودرگرسیون (Autoregressive Generation)، چت‌بات‌ها، پرامپت‌نویسی (Prompting)</td></tr><tr><td dir="auto">فقط رمزگذار (Encoder-Only)</td><td dir="rtl" lang="fa">توجه دوسویهٔ کامل (Full Bidirectional) روی تمام توکن‌ها</td><td dir="rtl" lang="fa">پوشاندن زبان‌مدل (MLM) و پیش‌بینی جملهٔ بعدی (NSP)</td><td dir="auto">BERT، RoBERTa، XLM-RoBERTa، DeBERTa</td><td dir="rtl" lang="fa">درک مطلب (Comprehension)، شناسایی موجودیت نام‌دار (NER)، طبقه‌بندی (Classification)، جست‌وجوی معنایی (Semantic Search)</td></tr><tr><td dir="auto">رمزگذار-رمزگشا (Encoder-Decoder)</td><td dir="rtl" lang="fa">رمزگذار دوسویه + رمزگشای یک‌سویه</td><td dir="rtl" lang="fa">توالی‌به‌توالی (Sequence-to-Sequence) و بازیابی بازهٔ پوشانده‌شده (Masked Span Recovery)</td><td dir="auto">T5، BART</td><td dir="auto">ترجمهٔ ماشینی (Machine Translation)، خلاصه‌سازی (Summarization)، بازنویسی ساختارمند (Structured Rewriting)</td></tr></tbody></table></div>
+<div class="callout callout--note"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span>تفاوت بنیادی خانواده‌ها</span><span class="co-label">Note</span></div><div class="callout-body"><p dir="rtl" lang="fa">آنچه خانواده‌ها را از هم جدا می‌کند، جهت‌داری توجه و در نتیجه نوع وظیفهٔ پیش‌آموزش است: مدل‌های فقط رمزگشا برای ادامهٔ توالی و تولید متن آموزش می‌بینند، مدل‌های فقط رمزگذار برای فهم دوسویهٔ ورودی، و مدل‌های رمزگذار-رمزگشا برای تبدیل یک توالی کامل ورودی به یک توالی خروجی.</p></div></div>
+<h2 id="۲-مقایسه-bert-base-و-xlm-roberta-bert-base-vs-xlm-roberta" dir="auto">۲. مقایسهٔ BERT-Base و XLM-RoBERTa<span class="h-en" dir="ltr">BERT-Base vs. XLM-RoBERTa</span></h2>
+<p dir="rtl" lang="fa">دو مدل مشهور خانوادهٔ Encoder-Only در سال‌های ۲۰۱۹ و ۲۰۲۰ معرفی شدند و تفاوت‌های آن‌ها در زبان‌ها، ابعاد و اندازهٔ شبکه به‌صورت زیر است:</p>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">ویژگی</th><th dir="ltr" lang="en">BERT-Base (2019)</th><th dir="ltr" lang="en">XLM-RoBERTa (2020)</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">زبان‌ها</td><td dir="rtl" lang="fa">تک‌زبانه (انگلیسی)</td><td dir="rtl" lang="fa">چندزبانه (بیش از ۱۰۰ زبان)</td></tr><tr><td dir="rtl" lang="fa">اندازهٔ واژگان (Vocab Size)</td><td dir="rtl" lang="fa">ذکر نشده در یادداشت</td><td dir="rtl" lang="fa">ذکر نشده در یادداشت</td></tr><tr><td dir="auto">پنجرهٔ بافت (Context Window)</td><td dir="rtl" lang="fa">۵۱۲ توکن</td><td dir="rtl" lang="fa">۵۱۲ توکن</td></tr><tr><td dir="auto">بعد پنهان (Hidden Dim)</td><td dir="rtl" lang="fa">۷۶۸</td><td dir="rtl" lang="fa">۱۰۲۴</td></tr><tr><td dir="rtl" lang="fa">تعداد لایه‌ها (Layers)</td><td dir="rtl" lang="fa">۱۲</td><td dir="rtl" lang="fa">۲۴</td></tr><tr><td dir="rtl" lang="fa">سرهای توجه دوسویه (Heads)</td><td dir="rtl" lang="fa">۱۲</td><td dir="rtl" lang="fa">۱۶</td></tr><tr><td dir="rtl" lang="fa">پارامترهای کل (Total Params)</td><td dir="rtl" lang="fa">۱۱۰ میلیون (110M)</td><td dir="rtl" lang="fa">۵۵۰ میلیون (550M)</td></tr></tbody></table></div>
+<div class="callout callout--note"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span>یادداشت آموزشی استاد</span><span class="co-label">Note</span></div><div class="callout-body"><p dir="rtl" lang="fa">BERT با ۱۱۰ میلیون پارامتر در مقایسه با مدل‌های چند میلیارد پارامتری امروز بسیار کوچک است. همین اندازهٔ کوچک باعث می‌شود آموزش و ریزتنظیم (Fine-Tuning) آن روی پردازنده‌های معمولی آسان و سریع باشد.</p></div></div>
+<h2 id="۳-راهبرد-پوشاندن-در-mlm-mlm-15-masking-strategy" dir="auto">۳. راهبرد پوشاندن در MLM<span class="h-en" dir="ltr">MLM 15% Masking Strategy</span></h2>
+<p dir="rtl" lang="fa">در پیش‌آموزش پوشاندن زبان‌مدل (Masked Language Modeling — MLM)، ابتدا ۱۵٪ از توکن‌های جمله به‌صورت تصادفی انتخاب می‌شوند. سپس برای این ۱۵٪ توکن‌های انتخاب‌شده سه سرنوشت متفاوت اعمال می‌شود:</p>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">سهم از توکن‌های انتخاب‌شده</th><th dir="rtl" lang="fa">اقدام روی توکن</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">۸۰٪</td><td dir="rtl" lang="fa">جایگزینی با توکن <code>[MASK]</code></td></tr><tr><td dir="rtl" lang="fa">۱۰٪</td><td dir="rtl" lang="fa">جایگزینی با یک توکن تصادفی از واژگان</td></tr><tr><td dir="rtl" lang="fa">۱۰٪</td><td dir="rtl" lang="fa">بدون تغییر (حفظ توکن اصلی)</td></tr></tbody></table></div>
+<figure class="diagram" dir="ltr"><svg viewBox="0 0 900 300" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <marker id="ah-svg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,1 L10,5 L0,9 Z" fill="currentColor" stroke="none"/>
+    </marker>
+  </defs>
+
+  <!-- ===== selected 15% box ===== -->
+  <rect x="320" y="48" width="260" height="44" rx="6" stroke-opacity=".6"/>
+  <text x="450" y="75" text-anchor="middle" font-size="13" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">Randomly selected 15% of tokens</text>
+  <line x1="450" y1="92" x2="450" y2="130" marker-end="url(#ah-svg)"/>
+
+  <!-- ===== proportion bar: 80% / 10% / 10% ===== -->
+  <rect x="60" y="132" width="624" height="44" rx="4" fill="currentColor" fill-opacity=".14" stroke-opacity=".6"/>
+  <rect x="684" y="132" width="78" height="44" fill="currentColor" fill-opacity=".26" stroke-opacity=".6"/>
+  <rect x="762" y="132" width="78" height="44" rx="4" fill="currentColor" fill-opacity=".06" stroke-opacity=".6"/>
+  <text x="372" y="159" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">80% · [MASK]</text>
+  <text x="723" y="159" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">10%</text>
+  <text x="801" y="159" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">10%</text>
+
+  <!-- ===== legend ===== -->
+  <rect x="80" y="196" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".14" stroke-opacity=".6"/>
+  <text x="108" y="209" font-size="12" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">80% — replace with [MASK]</text>
+  <rect x="80" y="226" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".26" stroke-opacity=".6"/>
+  <text x="108" y="239" font-size="12" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">10% — replace with a random vocabulary token</text>
+  <rect x="80" y="256" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".06" stroke-opacity=".6"/>
+  <text x="108" y="269" font-size="12" fill="currentColor" stroke="none" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace">10% — keep unchanged</text>
+
+  <!-- caption: last, LTR isolate -->
+  <g direction="ltr" style="unicode-bidi:isolate">
+    <text x="450" y="24" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor" stroke="none">MLM — تقسیم ۱۵٪ توکن‌های انتخابی به نسبت ۸۰ / ۱۰ / ۱۰</text>
+  </g>
+</svg></figure>
+<h3 id="۳-۱-چرا-۱۰-جایگزینی-با-واژه-تصادفی" dir="rtl" lang="fa">۳.۱. چرا ۱۰٪ جایگزینی با واژهٔ تصادفی؟</h3>
+<p dir="rtl" lang="fa">اگر مدل در آموزش فقط توکن <code>[MASK]</code> را ببیند، در زمان استنتاج (Inference) که هیچ توکن <code>[MASK]</code> وجود ندارد عملکرد آن افت می‌کند؛ زیرا توکن‌های واقعی در آموزش هرگز به‌عنوان ورودیِ نیازمند بازسازی دیده نشده‌اند. جایگزینی تصادفی باعث می‌شود مدل مجبور شود همهٔ توکن‌ها را بررسی کند و به هیچ توکنی کورکورانه اعتماد نکند.</p>
+<h3 id="۳-۲-چرا-۱۰-بدون-تغییر" dir="rtl" lang="fa">۳.۲. چرا ۱۰٪ بدون تغییر؟</h3>
+<p dir="rtl" lang="fa">نگه‌داشتن ۱۰٪ توکن‌ها بدون تغییر، بازنمایی‌های لایه‌های بالایی (Upper-Layer Representations) را برای توکن‌های واقعی حفظ می‌کند و به هم‌ترازی بازنمایی‌ها (Representation Alignment) کمک می‌کند.</p>
+<h3 id="۳-۳-تابع-هزینه-mlm" dir="rtl" lang="fa">۳.۳. تابع هزینهٔ MLM</h3>
+<p dir="rtl" lang="fa">تابع هزینه فقط روی همان ۱۵٪ توکن‌های انتخاب‌شده محاسبه می‌شود:</p>
+<p dir="ltr" lang="en"><span class="math">L<sub><span class="m-text">MLM</span></sub> = -<span class="m-op">∑</span><sub>i ∈ <span class="m-text">Masked</span></sub> <span class="m-text">log</span> P(w<sub>i</sub> <span class="m-mid">|</span> X<sub><span class="m-text">masked</span></sub>)</span></p>
+<p dir="rtl" lang="fa">در این رابطه <span class="math">w<sub>i</sub></span> توکن اصلی در موقعیت <span class="math">i</span> و <span class="math">X<sub><span class="m-text">masked</span></sub></span> توالی ورودیِ پوشانده‌شده است و مجموع فقط روی موقعیت‌های متعلق به ۱۵٪ انتخاب‌شده گرفته می‌شود.</p>
+<h2 id="۴-چارچوب-ارزیابی-مدل-های-زبانی-بزرگ-llm-evaluation-framework" dir="rtl" lang="fa">۴. چارچوب ارزیابی مدل‌های زبانی بزرگ<span class="h-en" dir="ltr">LLM Evaluation Framework</span></h2>
+<p dir="rtl" lang="fa">ارزیابی LLMها در دو محور اصلی کیفیت خروجی و ایمنی/اخلاق انجام می‌شود:</p>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">محور</th><th dir="rtl" lang="fa">مؤلفه‌ها</th></tr></thead><tbody><tr><td dir="auto">کیفیت متن و کارکرد (Text Quality / Function)</td><td dir="auto">روانی (Fluency)، انسجام (Coherence)، اطلاع‌رسانی (Informativeness)</td></tr><tr><td dir="auto">ایمنی، اخلاق و هم‌ترازی (Safety / Ethics / Alignment)</td><td dir="rtl" lang="fa">سمّیت (Toxicity)، انصاف و سوگیری (Fairness &amp; Bias: جنسیتی، قومی، مذهبی، اجتماعی)، حریم خصوصی (Privacy: عدم افشای داده‌های حساس مجموعهٔ آموزش)</td></tr></tbody></table></div>
+<div class="callout callout--tip"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.4.3.6.7.6 1.2V16h6v-1c0-.5.2-.9.6-1.2A6 6 0 0 0 12 3Z"/></svg></span><span>انصاف و سوگیری</span><span class="co-label">Tip</span></div><div class="callout-body"><p dir="rtl" lang="fa">سوگیری می‌تواند در چند محور بررسی شود: جنسیت، قومیت، مذهب و طبقهٔ اجتماعی. حریم خصوصی نیز به معنای جلوگیری از نشت اطلاعات حساس موجود در داده‌های آموزش مدل است.</p></div></div>
+<h2 id="۵-چرخه-پس-آموزش-post-training-lifecycle" dir="auto">۵. چرخهٔ پس‌آموزش<span class="h-en" dir="ltr">Post-Training Lifecycle</span></h2>
+<p dir="rtl" lang="fa">پس از پیش‌آموزش، مدل از طریق چهار مرحله برای کاربردهای واقعی آماده می‌شود:</p>
+<ol dir="auto"><li dir="rtl" lang="fa"><strong>پیش‌آموزش پیوسته (Continued Pre-training) روی داده‌های دامنه:</strong> ادامهٔ آموزش روی داده‌های تخصصی مانند داده‌های پزشکی یا حقوقی، با همان تابع هزینهٔ پیش‌آموزش.</li><li dir="rtl" lang="fa"><strong>ریزتنظیم دستور‌محور (Instruction Fine-Tuning / SFT):</strong> آموزش روی جفت‌های (دستور، پاسخ مرجع) تا مدل به‌جای ادامهٔ متن، به دستور پاسخ دهد.</li><li dir="rtl" lang="fa"><strong>ریزتنظیم کارآمد پارامتری (PEFT):</strong> روش‌هایی مانند LoRA که در آن‌ها تغییر وزن کم‌رتبهٔ <span class="math">\Delta W = A · B</span> آموزش داده می‌شود؛ این روش هزینهٔ سخت‌افزاری را تا ۹۹٪ کاهش می‌دهد.</li><li dir="rtl" lang="fa"><strong>هم‌ترازی با ترجیح انسانی (Human Preference Alignment):</strong> روش‌های RLHF و DPO برای بهبود ایمنی، سودمندی (Helpfulness) و صداقت (Honesty).</li></ol>
+<div class="callout callout--definition"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v18"/></svg></span><span>PEFT و LoRA</span><span class="co-label">Definition</span></div><div class="callout-body"><p dir="rtl" lang="fa">در PEFT (Parameter-Efficient Fine-Tuning) به‌جای به‌روزرسانی تمام وزن‌های مدل، تغییر وزن به‌صورت کم‌رتبه و با ضرب دو ماتریس <span class="math">A</span> و <span class="math">B</span> مدل‌سازی می‌شود (<span class="math">\Delta W = A · B</span>) تا هزینهٔ سخت‌افزاری و محاسباتی ریزتنظیم به‌شدت کاهش یابد.</p></div></div>
+<h2 id="۶-پرسش-و-پاسخ-خودآزمایی-self-check-q-a" dir="rtl" lang="fa">۶. پرسش و پاسخ خودآزمایی<span class="h-en" dir="ltr">Self-Check Q&amp;A</span></h2>
+<div class="qa-list">
+<details class="qa"><summary><span>تفاوت اصلی سه خانوادهٔ معماری ترانسفورمری (Decoder-Only، Encoder-Only و Encoder-Decoder) در چیست؟</span></summary><div class="qa-a" dir="rtl" lang="fa">خانوادهٔ Decoder-Only از توجه علّی چپ‌به‌راست و پیش‌بینی توکن بعدی استفاده می‌کند (مانند GPT-4، LLaMA، Claude، Mistral و DeepSeek) و برای تولید خودرگرسیون، چت‌بات و پرامپت‌نویسی به کار می‌رود. خانوادهٔ Encoder-Only توجه دوسویهٔ کامل دارد و با MLM و NSP آموزش می‌بیند (مانند BERT، RoBERTa، XLM-RoBERTa و DeBERTa) برای درک مطلب، NER، طبقه‌بندی و جست‌وجوی معنایی. خانوادهٔ Encoder-Decoder ترکیب رمزگذار دوسویه و رمزگشای یک‌سویه است و با توالی‌به‌توالی و بازیابی بازهٔ پوشانده‌شده آموزش می‌بیند (مانند T5 و BART) برای ترجمهٔ ماشینی، خلاصه‌سازی و بازنویسی ساختارمند.</div></details>
+<details class="qa"><summary><span>در MLM چرا فقط ۸۰٪ از توکن‌های انتخاب‌شده با [MASK] جایگزین می‌شوند و ۱۰٪ تصادفی و ۱۰٪ بدون تغییر می‌مانند؟</span></summary><div class="qa-a" dir="rtl" lang="fa">اگر مدل فقط [MASK] ببیند، در زمان استنتاج که هیچ توکن [MASK] وجود ندارد عملکرد افت می‌کند؛ جایگزینی با واژهٔ تصادفی مدل را مجبور می‌کند همهٔ توکن‌ها را بررسی کند و به هیچ توکنی کورکورانه اعتماد نکند. ۱۰٪ بدون تغییر نیز بازنمایی‌های لایه‌های بالایی را برای توکن‌های واقعی حفظ می‌کند و به هم‌ترازی بازنمایی‌ها کمک می‌کند.</div></details>
+<details class="qa"><summary><span>تابع هزینهٔ MLM روی کدام توکن‌ها محاسبه می‌شود؟</span></summary><div class="qa-a" dir="auto">فقط روی همان ۱۵٪ توکن‌های انتخاب‌شده: <span class="math">L<sub><span class="m-text">MLM</span></sub> = -<span class="m-op">∑</span><sub>i ∈ <span class="m-text">Masked</span></sub> <span class="m-text">log</span> P(w<sub>i</sub> <span class="m-mid">|</span> X<sub><span class="m-text">masked</span></sub>)</span>.</div></details>
+<details class="qa"><summary><span>BERT-Base (2019) و XLM-RoBERTa (2020) از نظر زبان‌ها، ابعاد پنهان، تعداد لایه‌ها، سرهای توجه و تعداد پارامترها چه تفاوتی دارند؟</span></summary><div class="qa-a" dir="rtl" lang="fa">BERT-Base تک‌زبانه (انگلیسی) است، بعد پنهان ۷۶۸، ۱۲ لایه، ۱۲ سر توجه دوسویه و ۱۱۰ میلیون پارامتر دارد؛ XLM-RoBERTa چندزبانه (بیش از ۱۰۰ زبان) است، بعد پنهان ۱۰۲۴، ۲۴ لایه، ۱۶ سر توجه دوسویه و ۵۵۰ میلیون پارامتر دارد. پنجرهٔ بافت هر دو ۵۱۲ توکن است.</div></details>
+<details class="qa"><summary><span>چهار مرحلهٔ چرخهٔ پس‌آموزش چیست؟</span></summary><div class="qa-a" dir="rtl" lang="fa">۱) پیش‌آموزش پیوسته روی داده‌های دامنه (مانند پزشکی/حقوقی) با همان تابع هزینه؛ ۲) ریزتنظیم دستور‌محور (SFT) روی جفت‌های (دستور، پاسخ مرجع)؛ ۳) PEFT مانند LoRA با یادگیری تغییر وزن کم‌رتبهٔ <span class="math">\Delta W = A · B</span> که هزینهٔ سخت‌افزاری را تا ۹۹٪ کاهش می‌دهد؛ ۴) هم‌ترازی با ترجیح انسانی با RLHF و DPO برای ایمنی، سودمندی و صداقت.</div></details>
+</div>
+<h2 id="۷-واژه-نامه-glossary" dir="rtl" lang="fa">۷. واژه‌نامه<span class="h-en" dir="ltr">Glossary</span></h2>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">فارسی</th><th dir="ltr" lang="en">English</th><th dir="rtl" lang="fa">توضیح کوتاه</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">فقط رمزگشا</td><td dir="ltr" lang="en">Decoder-Only</td><td dir="rtl" lang="fa">خانوادهٔ مبتنی بر توجه علّی و پیش‌بینی توکن بعدی برای تولید خودرگرسیون</td></tr><tr><td dir="rtl" lang="fa">فقط رمزگذار</td><td dir="ltr" lang="en">Encoder-Only</td><td dir="rtl" lang="fa">خانوادهٔ با توجه دوسویهٔ کامل و پیش‌آموزش MLM و NSP برای وظایف فهم متن</td></tr><tr><td dir="rtl" lang="fa">رمزگذار-رمزگشا</td><td dir="ltr" lang="en">Encoder-Decoder</td><td dir="rtl" lang="fa">معماری ترکیبی برای تبدیل توالی به توالی مانند ترجمه و خلاصه‌سازی</td></tr><tr><td dir="rtl" lang="fa">پوشاندن زبان‌مدل</td><td dir="ltr" lang="en">Masked Language Modeling (MLM)</td><td dir="rtl" lang="fa">پیش‌بینی توکن‌های پوشانده‌شده به‌کمک بافت دوطرفه</td></tr><tr><td dir="rtl" lang="fa">پیش‌بینی جملهٔ بعدی</td><td dir="ltr" lang="en">Next Sentence Prediction (NSP)</td><td dir="rtl" lang="fa">وظیفهٔ کمکی BERT برای تشخیص توالی جمله‌های مرتبط</td></tr><tr><td dir="rtl" lang="fa">توجه علّی</td><td dir="ltr" lang="en">Causal Attention</td><td dir="rtl" lang="fa">محدود کردن هر توکن به دیدن توکن‌های قبلی در جهت چپ به راست</td></tr><tr><td dir="rtl" lang="fa">واژهٔ تصادفی</td><td dir="ltr" lang="en">Random Token Replacement</td><td dir="rtl" lang="fa">جایگزینی ۱۰٪ از توکن‌های انتخابی با یک واژهٔ تصادفی از واژگان</td></tr><tr><td dir="rtl" lang="fa">پیش‌آموزش پیوسته</td><td dir="ltr" lang="en">Continued Pre-training</td><td dir="rtl" lang="fa">ادامهٔ آموزش مدل روی داده‌های دامنهٔ تخصصی با همان تابع هزینه</td></tr><tr><td dir="rtl" lang="fa">ریزتنظیم دستور‌محور</td><td dir="ltr" lang="en">Instruction Fine-Tuning (SFT)</td><td dir="rtl" lang="fa">آموزش روی جفت‌های دستور و پاسخ مرجع برای پاسخ‌گویی به‌جای ادامهٔ متن</td></tr><tr><td dir="rtl" lang="fa">ریزتنظیم کارآمد پارامتری</td><td dir="ltr" lang="en">PEFT</td><td dir="rtl" lang="fa">ریزتنظیم با تعداد کمی پارامتر قابل آموزش، مانند LoRA</td></tr><tr><td dir="rtl" lang="fa">لورا</td><td dir="ltr" lang="en">LoRA</td><td dir="rtl" lang="fa">روش PEFT با یادگیری تغییر وزن کم‌رتبهٔ <span class="math">\Delta W = A · B</span></td></tr><tr><td dir="rtl" lang="fa">هم‌ترازی با ترجیح انسانی</td><td dir="ltr" lang="en">Human Preference Alignment</td><td dir="rtl" lang="fa">تنظیم مدل با RLHF و DPO برای ایمنی، سودمندی و صداقت</td></tr><tr><td dir="rtl" lang="fa">روانی، انسجام، اطلاع‌رسانی</td><td dir="ltr" lang="en">Fluency, Coherence, Informativeness</td><td dir="rtl" lang="fa">سه مؤلفهٔ ارزیابی کیفیت متن و کارکرد مدل</td></tr><tr><td dir="rtl" lang="fa">سمّیت، انصاف، حریم خصوصی</td><td dir="ltr" lang="en">Toxicity, Fairness, Privacy</td><td dir="rtl" lang="fa">مؤلفه‌های ارزیابی ایمنی، اخلاق و هم‌ترازی مدل</td></tr></tbody></table></div>
+      </div>
+
+      <div class="session-foot-note">
+        این صفحه یادداشت مطالعاتی دانشجویان بر اساس جلسهٔ کلاس است و جایگزین اعلام‌های رسمی استاد نیست.
+        منبع اصلی درس: <span dir="ltr">Jurafsky &amp; Martin, Speech and Language Processing (3rd ed. draft)</span>.
+        برای اصلاح یا تکمیل یادداشت‌ها، از طریق مخزن گیت‌هاب اقدام کنید.
+      </div>
+
+      <nav class="session-nav" aria-label="ناوبری جلسات">
+        <a class="prev" href="session-12.html"><span class="sn-label">جلسهٔ قبل</span><span class="sn-title">جلسه ۱۲ — خودتوجهی، بلاک ترانسفورمر و تولید متن</span></a>
+        
+      </nav>
+    </article>
+
+    <aside class="toc" data-toc aria-label="فهرست مطالب">
+      <div class="toc-title">در این صفحه</div>
+      <ol><li><a href="#۱-سه-خانواده-معماری-مدل-های-ترانسفورمری-three-transformer-architecture-families">۱. سه خانوادهٔ معماری مدل‌های ترانسفورمری</a></li>
+<li><a href="#۲-مقایسه-bert-base-و-xlm-roberta-bert-base-vs-xlm-roberta">۲. مقایسهٔ BERT-Base و XLM-RoBERTa</a></li>
+<li><a href="#۳-راهبرد-پوشاندن-در-mlm-mlm-15-masking-strategy">۳. راهبرد پوشاندن در MLM</a></li>
+<li class="toc-sub"><a href="#۳-۱-چرا-۱۰-جایگزینی-با-واژه-تصادفی">۳.۱. چرا ۱۰٪ جایگزینی با واژهٔ تصادفی؟</a></li>
+<li class="toc-sub"><a href="#۳-۲-چرا-۱۰-بدون-تغییر">۳.۲. چرا ۱۰٪ بدون تغییر؟</a></li>
+<li class="toc-sub"><a href="#۳-۳-تابع-هزینه-mlm">۳.۳. تابع هزینهٔ MLM</a></li>
+<li><a href="#۴-چارچوب-ارزیابی-مدل-های-زبانی-بزرگ-llm-evaluation-framework">۴. چارچوب ارزیابی مدل‌های زبانی بزرگ</a></li>
+<li><a href="#۵-چرخه-پس-آموزش-post-training-lifecycle">۵. چرخهٔ پس‌آموزش</a></li>
+<li><a href="#۶-پرسش-و-پاسخ-خودآزمایی-self-check-q-a">۶. پرسش و پاسخ خودآزمایی</a></li>
+<li><a href="#۷-واژه-نامه-glossary">۷. واژه‌نامه</a></li></ol>
+    </aside>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-brand" style="margin-bottom:14px">
+      <span class="brand-logo" aria-hidden="true"><img src="../assets/img/sbu-logo.svg" alt=""></span>
+      <span><strong>پردازش زبان‌های طبیعی</strong><span>NLP · SBU</span></span>
+    </div>
+    <div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0">
+      <span>© <span data-year>2026</span> — پردازش زبان‌های طبیعی · دانشگاه شهید بهشتی</span>
+      <span class="mono">NLP · SBU</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>
