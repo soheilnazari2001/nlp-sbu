@@ -678,7 +678,7 @@ def session_page(meta: Dict[str, str], body: str, toc: List[Tuple[int, str, str]
     mobile_toc = ""
     if toc_html:
         mobile_toc = (
-            '<details class="toc-mobile"><summary>فهرست مطالب</summary>'
+            '<details class="toc-mobile"><summary>دیدن فهرست مطالب</summary>'
             f'<ol>{toc_html}</ol></details>'
         )
 
@@ -694,7 +694,7 @@ def session_page(meta: Dict[str, str], body: str, toc: List[Tuple[int, str, str]
     def nav_card(item, direction):
         if not item:
             return ""
-        label = "جلسهٔ قبل" if direction == "prev" else "جلسهٔ بعد"
+        label = "رفتن به جلسهٔ قبل" if direction == "prev" else "رفتن به جلسهٔ بعد"
         return (
             f'<a class="{direction}" href="{item["file"]}">'
             f'<span class="sn-label">{label}</span>'
@@ -726,8 +726,8 @@ def session_page(meta: Dict[str, str], body: str, toc: List[Tuple[int, str, str]
     <a class="back" href="../notes.html">{ICON_BACK}<span>یادداشت‌ها</span></a>
     <div class="bar-title"><span class="mono">S{num_fa}</span>{esc(title_fa)}</div>
     <div class="actions">
-      <button class="icon-btn" type="button" data-print aria-label="چاپ صفحه" data-tooltip="چاپ صفحه">{ICON_PRINT}</button>
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="تغییر پوسته" data-tooltip="تغییر پوسته">{ICON_MOON}{ICON_SUN}</button>
+      <button class="icon-btn" type="button" data-print aria-label="چاپ کردن صفحه" data-tooltip="چاپ کردن صفحه">{ICON_PRINT}</button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="تغییر دادن پوسته" data-tooltip="تغییر دادن پوسته">{ICON_MOON}{ICON_SUN}</button>
     </div>
   </div>
 </header>

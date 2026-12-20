@@ -17,7 +17,7 @@
   function syncThemeButtons() {
     var theme = currentTheme();
     document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
-      var label = theme === "dark" ? "تغییر به حالت روشن" : "تغییر به حالت تیره";
+      var label = theme === "dark" ? "فعال کردن حالت روشن" : "فعال کردن حالت تیره";
       btn.setAttribute("aria-label", label);
       btn.setAttribute("data-tooltip", label);
       btn.removeAttribute("title");
@@ -223,8 +223,8 @@
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "copy-btn";
-    btn.textContent = "کپی";
-    btn.setAttribute("aria-label", "کپی کد");
+    btn.textContent = "کپی کردن";
+    btn.setAttribute("aria-label", "کپی کردن کد");
     var resetTimer = null;
     btn.addEventListener("click", function () {
       var code = pre.querySelector("code");
@@ -232,9 +232,9 @@
       var state = function (label) {
         btn.textContent = label;
         clearTimeout(resetTimer);
-        if (label !== "کپی") resetTimer = setTimeout(function () { btn.textContent = "کپی"; }, 1600);
+        if (label !== "کپی کردن") resetTimer = setTimeout(function () { btn.textContent = "کپی کردن"; btn.setAttribute("aria-label", "کپی کردن کد"); }, 1600);
       };
-      copyText(text, function () { state("کپی شد"); }, function () { state("ناموفق"); });
+      copyText(text, function () { btn.setAttribute("aria-label", "کپی کردن کد"); state("کپی شد"); }, function () { btn.setAttribute("aria-label", "کپی انجام نشد؛ دوباره تلاش کنید"); state("کپی نشد"); });
     });
     pre.appendChild(btn);
   });
@@ -314,7 +314,7 @@
   }
   function syncToggle() {
     if (!toggle) return;
-    var label = userPaused ? "پخش خودکار" : "توقف پخش خودکار";
+    var label = userPaused ? "شروع پخش خودکار" : "متوقف کردن پخش خودکار";
     toggle.setAttribute("aria-label", label);
     toggle.setAttribute("data-tooltip", label);
     toggle.setAttribute("aria-pressed", String(userPaused));
