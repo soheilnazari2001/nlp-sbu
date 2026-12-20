@@ -498,7 +498,7 @@ class Renderer:
             f'<div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" '
             f'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" '
             f'aria-hidden="true">{icon}</svg></span>'
-            f'<span>{esc(label_fa)}</span><span class="co-label">{esc(label_en)}</span></div>'
+            f'<span>{esc(label_fa)}</span><span class="co-label" lang="en">{esc(label_en)}</span></div>'
             f'<div class="callout-body">{body}</div></div>'
         )
 
@@ -726,8 +726,8 @@ def session_page(meta: Dict[str, str], body: str, toc: List[Tuple[int, str, str]
     <a class="back" href="../notes.html">{ICON_BACK}<span>یادداشت‌ها</span></a>
     <div class="bar-title"><span class="mono">S{num_fa}</span>{esc(title_fa)}</div>
     <div class="actions">
-      <button class="icon-btn" type="button" data-print aria-label="چاپ صفحه" title="چاپ صفحه">{ICON_PRINT}</button>
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="تغییر پوسته" title="تغییر پوسته">{ICON_MOON}{ICON_SUN}</button>
+      <button class="icon-btn" type="button" data-print aria-label="چاپ صفحه" data-tooltip="چاپ صفحه">{ICON_PRINT}</button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="تغییر پوسته" data-tooltip="تغییر پوسته">{ICON_MOON}{ICON_SUN}</button>
     </div>
   </div>
 </header>
@@ -746,7 +746,7 @@ def session_page(meta: Dict[str, str], body: str, toc: List[Tuple[int, str, str]
           <span class="tag tag--brand">{esc(COURSE['title_fa'])}</span>
         </div>
         <h1>{esc(title_fa)}</h1>
-        <div class="h1-en" dir="ltr">{esc(title_en)}</div>
+        <div class="h1-en" dir="ltr" lang="en">{esc(title_en)}</div>
         {f'<div class="session-summary"><strong>خلاصه: </strong>{inline_md(summary)}</div>' if summary else ''}
         <div class="session-meta">{''.join(meta_bits)}</div>
       </header>
