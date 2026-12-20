@@ -778,7 +778,7 @@ def session_page(meta: Dict[str, str], body: str, toc: List[Tuple[int, str, str]
 
 <footer class="site-footer">
   <div class="container">
-    <div class="footer-brand" style="margin-bottom:14px">
+    <div class="footer-brand" style="margin-bottom:16px">
       <span class="brand-logo" aria-hidden="true"><img src="../assets/img/sbu-logo.svg" alt=""></span>
       <span><strong>{esc(COURSE['title_fa'])}</strong><span>NLP · SBU</span></span>
     </div>
