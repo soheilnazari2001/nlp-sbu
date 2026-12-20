@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مدل‌های ماسک‌شده، WSD و فاین‌تیونینگ BERT — جلسه ۱۴ · پردازش زبان‌های طبیعی</title>
+<meta name="description" content="اعلامیه‌های ارزیابی و پروژهٔ رده‌بندی متن، تحلیل آزمونک Word2Vec و پرپلکسیتی، تعمیق MLM و NSP در BERT، مقایسهٔ مدل‌های تک‌زبانه و چندزبانه، امبدینگ بافتمند و رفع ابهام معنایی با Se">
+<meta name="theme-color" content="#1d4ed8">
+<script>(function(){try{var t=localStorage.getItem("nlp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="icon" href="../assets/img/sbu-logo-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+<div class="read-progress" data-read-progress aria-hidden="true"><span></span></div>
+
+<header class="session-topbar">
+  <div class="container inner">
+    <span class="brand-logo brand-logo--sm" aria-hidden="true"><img src="../assets/img/sbu-logo.svg" alt=""></span>
+    <a class="back" href="../notes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg><span>یادداشت‌ها</span></a>
+    <div class="bar-title"><span class="mono">S۱۴</span>مدل‌های ماسک‌شده، WSD و فاین‌تیونینگ BERT</div>
+    <div class="actions">
+      <button class="icon-btn" type="button" data-print aria-label="چاپ صفحه" title="چاپ صفحه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="تغییر پوسته" title="تغییر پوسته"><svg data-icon-moon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg><svg data-icon-sun viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="container">
+  <div class="session-layout">
+    <article class="session-main">
+      <header class="session-hero">
+        <nav class="breadcrumb" aria-label="مسیر">
+          <a href="../index.html">خانه</a><span class="sep">/</span>
+          <a href="../notes.html">یادداشت جلسات</a><span class="sep">/</span>
+          <span>جلسه ۱۴</span>
+        </nav>
+        <div class="session-kicker">
+          <span class="badge badge--live">جلسه ۱۴</span>
+          <span class="tag tag--brand">پردازش زبان‌های طبیعی</span>
+        </div>
+        <h1>مدل‌های ماسک‌شده، WSD و فاین‌تیونینگ BERT</h1>
+        <div class="h1-en" dir="ltr">Masked LMs, WSD &amp; BERT Fine-Tuning</div>
+        <div class="session-summary"><strong>خلاصه: </strong>اعلامیه‌های ارزیابی و پروژهٔ رده‌بندی متن، تحلیل آزمونک Word2Vec و پرپلکسیتی، تعمیق MLM و NSP در BERT، مقایسهٔ مدل‌های تک‌زبانه و چندزبانه، امبدینگ بافتمند و رفع ابهام معنایی با SemCor، و معماری‌های فاین‌تیونینگ برای تسک‌های پایین‌دستی.</div>
+        <div class="session-meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>دکتر مهرنوش شمس‌فرد</span></span></div>
+      </header>
+
+      <details class="toc-mobile"><summary>فهرست مطالب</summary><ol><li><a href="#۱-اطلاعیه-های-آموزشی-ارزیابی-و-پروژه-course-announcements-assessment-project">۱. اطلاعیه‌های آموزشی، ارزیابی و پروژه</a></li>
+<li class="toc-sub"><a href="#۱-۱-ارزیابی-آزمون-ها-و-سیاست-هوش-مصنوعی-assessment-exams-ai-policy">۱.۱. ارزیابی، آزمون‌ها و سیاست هوش مصنوعی</a></li>
+<li class="toc-sub"><a href="#۱-۲-پروژه-رده-بندی-و-بازیابی-متن-text-classification-retrieval-project">۱.۲. پروژهٔ رده‌بندی و بازیابی متن</a></li>
+<li><a href="#۲-تحلیل-آزمونک-word2vec-و-perplexity-quiz-review-word2vec-perplexity">۲. تحلیل آزمونک Word2Vec و Perplexity</a></li>
+<li class="toc-sub"><a href="#۲-۱-گزاره-های-درست-و-نادرست-true-false-statements">۲.۱. گزاره‌های درست و نادرست</a></li>
+<li class="toc-sub"><a href="#۲-۲-مفهوم-پرپلکسیتی-perplexity-worked-example">۲.۲. مفهوم پرپلکسیتی</a></li>
+<li><a href="#۳-تعمیق-bert-توجه-دوسویه-mlm-و-nsp-deep-dive-into-bert">۳. تعمیق BERT: توجه دوسویه، MLM و NSP</a></li>
+<li class="toc-sub"><a href="#۳-۱-توجه-دوسویه-در-برابر-عل-ی-bidirectional-vs-causal-attention">۳.۱. توجه دوسویه در برابر علّی</a></li>
+<li class="toc-sub"><a href="#۳-۲-مدل-سازی-زبانی-ماسک-شده-mlm-masked-language-modeling">۳.۲. مدل‌سازی زبانی ماسک‌شده (MLM)</a></li>
+<li class="toc-sub"><a href="#۳-۳-پیش-بینی-جمله-بعدی-nsp-next-sentence-prediction">۳.۳. پیش‌بینی جملهٔ بعدی (NSP)</a></li>
+<li class="toc-sub"><a href="#۳-۴-مدل-های-تک-زبانه-و-چندزبانه-monolingual-vs-multilingual-models">۳.۴. مدل‌های تک‌زبانه و چندزبانه</a></li>
+<li><a href="#۴-امبدینگ-های-بافتمند-و-رفع-ابهام-معنایی-wsd-contextual-embeddings-wsd">۴. امبدینگ‌های بافتمند و رفع ابهام معنایی (WSD)</a></li>
+<li class="toc-sub"><a href="#۴-۱-امبدینگ-ایستا-در-برابر-بافتمند-static-vs-contextual-embeddings">۴.۱. امبدینگ ایستا در برابر بافتمند</a></li>
+<li class="toc-sub"><a href="#۴-۲-الگوریتم-wsd-با-bert-و-پیکره-semcor-wsd-with-bert-semcor">۴.۲. الگوریتم WSD با BERT و پیکرهٔ SemCor</a></li>
+<li><a href="#۵-معماری-های-فاین-تیونینگ-و-تسک-های-پایین-دستی-fine-tuning-architectures-downstream-tasks">۵. معماری‌های فاین‌تیونینگ و تسک‌های پایین‌دستی</a></li>
+<li class="toc-sub"><a href="#۵-۱-انواع-تسک-های-پایین-دستی-downstream-task-types">۵.۱. انواع تسک‌های پایین‌دستی</a></li>
+<li class="toc-sub"><a href="#۵-۲-برچسب-زنی-دنباله-و-طرح-bio-sequence-labeling-bio">۵.۲. برچسب‌زنی دنباله و طرح BIO</a></li>
+<li class="toc-sub"><a href="#۵-۳-مدل-های-نویززدایی-denoising-autoencoders">۵.۳. مدل‌های نویززدایی</a></li>
+<li><a href="#۶-پرسش-و-پاسخ-خودآزمایی-self-check-q-a">۶. پرسش و پاسخ خودآزمایی</a></li>
+<li><a href="#۷-واژه-نامه-glossary">۷. واژه‌نامه</a></li></ol></details>
+
+      <div class="prose">
+<h2 id="۱-اطلاعیه-های-آموزشی-ارزیابی-و-پروژه-course-announcements-assessment-project" dir="auto">۱. اطلاعیه‌های آموزشی، ارزیابی و پروژه<span class="h-en" dir="ltr">Course Announcements, Assessment &amp; Project</span></h2>
+<p dir="rtl" lang="fa">بخش نخست جلسه به شفاف‌سازی ارزیابی درس، سیاست استفاده از ابزارهای هوش مصنوعی و دستورالعمل پروژهٔ عملی رده‌بندی متن اختصاص یافت.</p>
+<h3 id="۱-۱-ارزیابی-آزمون-ها-و-سیاست-هوش-مصنوعی-assessment-exams-ai-policy" dir="rtl" lang="fa">۱.۱. ارزیابی، آزمون‌ها و سیاست هوش مصنوعی<span class="h-en" dir="ltr">Assessment, Exams &amp; AI Policy</span></h3>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">موضوع</th><th dir="rtl" lang="fa">اعلام‌شده در جلسه</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">بارم‌بندی میان‌ترم</td><td dir="rtl" lang="fa">میان‌ترم ۶ نمره از کل نمره‌نامهٔ امتحانی درس است و به‌صورت حذفی برگزار می‌شود</td></tr><tr><td dir="rtl" lang="fa">ارزیابی شفاهی و آزمونک‌ها</td><td dir="rtl" lang="fa">به دلیل آنلاین بودن بخشی از آموزش، ارزیابی شفاهی و آزمونک‌های کوتاه جایگاه ویژه‌ای در نمرهٔ نهایی دارند</td></tr><tr><td dir="rtl" lang="fa">سیاست جبران نمره</td><td dir="rtl" lang="fa">در صورت شرکت صادقانه در امتحانات و استفاده‌نکردن از ابزارهای تولید متن (مانند ChatGPT)، امکان حذف ۲۰٪ از پایین‌ترین نمرات آزمونک‌ها و میانگین‌گیری منطقی وجود دارد</td></tr><tr><td dir="rtl" lang="fa">سیاست هوش مصنوعی در پروژه</td><td dir="rtl" lang="fa">استفادهٔ مستقیم از ابزارهای تولید کد برای انجام صفر تا صد پروژه ممنوع است؛ دانشجو باید در ارزیابی شفاهی تک‌تک خطوط کد و تصمیم‌های خود را توضیح دهد</td></tr></tbody></table></div>
+<div class="callout callout--warning"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.8 19.2A1.2 1.2 0 0 0 3.9 21h16.2a1.2 1.2 0 0 0 1.1-1.8L12 3Z"/><path d="M12 9v5"/><circle cx="12" cy="17.4" r=".8" fill="currentColor" stroke="none"/></svg></span><span>سیاست استفاده از هوش مصنوعی</span><span class="co-label">Caution</span></div><div class="callout-body"><p dir="rtl" lang="fa">در آزمون‌ها استفاده از ابزارهای تولید متن مانند ChatGPT مجاز نیست و در پروژه نیز تولید کامل کد با ابزارهای هوش مصنوعی ممنوع است. هدف پروژه، یادگیری مفاهیم توکن‌سازی، آماده‌سازی داده و معماری مدل است.</p></div></div>
+<h3 id="۱-۲-پروژه-رده-بندی-و-بازیابی-متن-text-classification-retrieval-project" dir="auto">۱.۲. پروژهٔ رده‌بندی و بازیابی متن<span class="h-en" dir="ltr">Text Classification &amp; Retrieval Project</span></h3>
+<p dir="rtl" lang="fa">پروژهٔ اول، یک پروژهٔ سه‌هفته‌ای دربارهٔ سیستم رده‌بندی متن است که تحویل آن دی‌ماه اعلام شده است.</p>
+<h4 id="داده-و-تفکیک-آن-data-splits" dir="rtl" lang="fa">داده و تفکیک آن<span class="h-en" dir="ltr">Data &amp; Splits</span></h4>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>تولید داده:</strong> ۲۰۰ پرسش شامل ۶۰ پرسش غیرمرتبط (Unrelated) و ۱۴۰ پرسش مرتبط (Related) که به دو دستهٔ تک‌هاب (Single-hop) و چندهاب (Multi-hop) تفکیک می‌شوند؛ برای هر پرسش مجاز/غیرمجاز بودن و نیاز به بازیابی اطلاعات نیز مشخص می‌شود.</li><li dir="rtl" lang="fa"><strong>تفکیک آموزش و آزمون:</strong> ۱۰٪ داده‌ها جدا شده و برای ارزیابی نهایی (Test Set) به دستیاران تحویل داده می‌شود؛ ۹۰٪ باقی‌مانده برای آموزش (Train) و اعتبارسنجی (Validation) بین دانشجویان به اشتراک گذاشته می‌شود.</li></ul>
+<h4 id="فازهای-پروژه-project-phases" dir="auto">فازهای پروژه<span class="h-en" dir="ltr">Project Phases</span></h4>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">فاز</th><th dir="rtl" lang="fa">زمان‌بندی</th><th dir="rtl" lang="fa">خروجی‌ها و اقدامات کلیدی</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">فاز ۱: پیش‌پردازش و داده‌ها</td><td dir="rtl" lang="fa">هفتهٔ اول</td><td dir="rtl" lang="fa">پاک‌سازی و نرمال‌سازی متن فارسی، توکن‌سازی و حذف کلمات کم‌ارزش (Stop Words)</td></tr><tr><td dir="rtl" lang="fa">فاز ۲: مدل پایه (Baseline)</td><td dir="rtl" lang="fa">هفتهٔ دوم</td><td dir="rtl" lang="fa">پیاده‌سازی الگوریتم‌های کلاسیک مانند Naive Bayes یا TF-IDF + Logistic Regression</td></tr><tr><td dir="rtl" lang="fa">فاز ۳: مدل‌های پیشرفته و ارزیابی</td><td dir="rtl" lang="fa">هفتهٔ سوم</td><td dir="rtl" lang="fa">استفاده از امبدینگ‌ها یا فاین‌تیونینگ مدل‌های پیش‌آموخته مانند ParsBERT و ارزیابی با Precision، Recall و F1 (Micro/Macro)</td></tr></tbody></table></div>
+<h4 id="الزامات-فنی-و-مقایسه-ها-technical-requirements-comparisons" dir="auto">الزامات فنی و مقایسه‌ها<span class="h-en" dir="ltr">Technical Requirements &amp; Comparisons</span></h4>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>پیش‌پردازش (حداقل ۳ پیکربندی):</strong> ترکیب‌های مختلف از توکنایزرها (White-space، ابزارهای هضم، Byte-Pair Encoding)، حذف کلمات ایست (Stop-words)، لماتایزیشن (Lemmatization) و شناسایی موجودیت‌های نام‌دار (NER).</li><li dir="rtl" lang="fa"><strong>روش‌های امبدینگ (حداقل ۳ روش):</strong><ol dir="auto"><li dir="auto">امبدینگ ایستا (Static) مانند Word2Vec یا FastText.</li><li dir="rtl" lang="fa">امبدینگ بافتمند (Contextual) مانند خانوادهٔ BERT.</li><li dir="rtl" lang="fa">روش مبتنی بر فراوانی با ساخت ماتریس TF-IDF (تک‌واژه Unigram یا دوواژه Bigram).</li></ol></li><li dir="rtl" lang="fa"><strong>الگوریتم‌های رده‌بندی (حداقل ۳ الگوریتم):</strong> حداقل یک الگوریتم کلاسیک (مانند Naive Bayes یا SVM) و یک الگوریتم عصبی.</li><li dir="rtl" lang="fa"><strong>ساختار رده‌بندی (Flat در برابر Hierarchical):</strong> مقایسهٔ طبقه‌بند ۳-کلاسهٔ مستقیم (Flat) با رده‌بندی دومرحله‌ای (Hierarchical).</li></ul>
+<h2 id="۲-تحلیل-آزمونک-word2vec-و-perplexity-quiz-review-word2vec-perplexity" dir="auto">۲. تحلیل آزمونک Word2Vec و Perplexity<span class="h-en" dir="ltr">Quiz Review: Word2Vec &amp; Perplexity</span></h2>
+<h3 id="۲-۱-گزاره-های-درست-و-نادرست-true-false-statements" dir="rtl" lang="fa">۲.۱. گزاره‌های درست و نادرست<span class="h-en" dir="ltr">True/False Statements</span></h3>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="auto">#</th><th dir="rtl" lang="fa">گزاره</th><th dir="rtl" lang="fa">وضعیت</th><th dir="rtl" lang="fa">تحلیل</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">۱</td><td dir="rtl" lang="fa">در Skip-gram، واژه‌های بافت برای پیش‌بینی واژهٔ مرکزی به کار می‌روند</td><td dir="rtl" lang="fa">❌ نادرست</td><td dir="rtl" lang="fa">این توصیف الگوریتم CBOW است. در Skip-gram، واژهٔ مرکزی <span class="math">w<sub>t</sub></span> به‌عنوان ورودی داده می‌شود و کلمات پنجرهٔ بافت <span class="math">w<sub>t-k</sub>, …, w<sub>t+k</sub></span> پیش‌بینی می‌شوند</td></tr><tr><td dir="rtl" lang="fa">۲</td><td dir="rtl" lang="fa">در Skip-gram با نمونه‌برداری منفی، آموزش امتیاز زوج‌های مثبت را افزایش و امتیاز زوج‌های منفی را کاهش می‌دهد</td><td dir="rtl" lang="fa">✅ درست</td><td dir="rtl" lang="fa">تابع هدف Negative Sampling ضرب داخلی زوج‌های واقعی (مثبت) را بیشینه و زوج‌های تصادفی (منفی) را کمینه می‌کند</td></tr><tr><td dir="rtl" lang="fa">۳</td><td dir="rtl" lang="fa">برای آموزش Word2Vec، هر واژه باید از قبل برچسب معنایی داشته باشد</td><td dir="rtl" lang="fa">❌ نادرست</td><td dir="rtl" lang="fa">Word2Vec روشی خودنظارتی (Self-Supervised) روی متن خام است و به برچسب‌زنی دستی نیاز ندارد</td></tr><tr><td dir="rtl" lang="fa">۴</td><td dir="rtl" lang="fa">Word2Vec برای هر کاربرد کلمه بر اساس جملهٔ ورودی بردار متفاوتی تولید می‌کند</td><td dir="rtl" lang="fa">❌ نادرست</td><td dir="rtl" lang="fa">این ویژگی مربوط به امبدینگ‌های بافتمند است؛ Word2Vec امبدینگ ایستا است و برای هر کلمه یک بردار ثابت دارد</td></tr><tr><td dir="rtl" lang="fa">۵</td><td dir="rtl" lang="fa">هر بعد فضای امبدینگ Word2Vec نمایندهٔ یک مفهوم مستقل و نام‌گذاری‌شدنی است</td><td dir="rtl" lang="fa">❌ نادرست</td><td dir="rtl" lang="fa">ابعاد بردارهای متراکم فاقد تفسیر مستقیم هستند و مفاهیم به‌صورت توزیع‌شده روی همهٔ ابعاد پخش می‌شوند</td></tr><tr><td dir="rtl" lang="fa">۶</td><td dir="rtl" lang="fa">از Perplexity برای ارزیابی بردارهای جاسازی کلمات استفاده می‌شود</td><td dir="rtl" lang="fa">❌ نادرست</td><td dir="rtl" lang="fa">Perplexity معیار ارزیابی کیفیت مدل‌های زبانی در پیش‌بینی توالی است، نه معیار مستقیم ارزیابی بردارهای امبدینگ</td></tr><tr><td dir="rtl" lang="fa">۷</td><td dir="rtl" lang="fa">Perplexity کیفیت پیش‌بینی مدل زبانی را می‌سنجد</td><td dir="rtl" lang="fa">✅ درست</td><td dir="rtl" lang="fa">Perplexity عدم قطعیت مدل زبانی را روی مجموعهٔ تست می‌سنجد؛ هرچه کمتر باشد، مدل احتمال بیشتری به متن واقعی داده است</td></tr></tbody></table></div>
+<div class="callout callout--note"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span>نکتهٔ تکمیلی Negative Sampling</span><span class="co-label">Note</span></div><div class="callout-body"><p dir="rtl" lang="fa">Negative Sampling تابع Softmax سنگین روی کل واژگان <span class="math">|V|</span> را حذف می‌کند و مسئله را به یک طبقه‌بندی دودویی (Binary Logistic Regression) میان زوج‌های مثبت و منفی تبدیل می‌کند.</p></div></div>
+<h3 id="۲-۲-مفهوم-پرپلکسیتی-perplexity-worked-example" dir="auto">۲.۲. مفهوم پرپلکسیتی<span class="h-en" dir="ltr">Perplexity Worked Example</span></h3>
+<p dir="rtl" lang="fa">اگر پرپلکسیتی یک مدل زبانی روی متن آزمون <span class="math">PP(W) = 89</span> باشد:</p>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>مفهوم:</strong> عدد ۸۹ یعنی مدل در هر مرحله به‌طور متوسط به اندازهٔ انتخاب از میان ۸۹ کلمهٔ با احتمال یکسان سردرگم است.</li><li dir="rtl" lang="fa"><strong>رابطه با آنتروپی:</strong> پرپلکسیتی برابر ۲ به توان انتروپی متقاطع است؛ بنابراین هرچه پرپلکسیتی کمتر باشد، مدل زبانی بهتر عمل کرده است.</li></ul>
+<div class="math-block" dir="ltr"><div class="math-row math-label">رابطهٔ پرپلکسیتی و آنتروپی</div><div class="math-row"><span class="math">PP(W) = 2<sup>H(W)</sup></span></div></div>
+<h2 id="۳-تعمیق-bert-توجه-دوسویه-mlm-و-nsp-deep-dive-into-bert" dir="auto">۳. تعمیق BERT: توجه دوسویه، MLM و NSP<span class="h-en" dir="ltr">Deep Dive into BERT</span></h2>
+<h3 id="۳-۱-توجه-دوسویه-در-برابر-عل-ی-bidirectional-vs-causal-attention" dir="auto">۳.۱. توجه دوسویه در برابر علّی<span class="h-en" dir="ltr">Bidirectional vs. Causal Attention</span></h3>
+<p dir="rtl" lang="fa">برخلاف مدل‌های خودرگرسیون/علّی مانند GPT که ماتریس توجه آن‌ها با ماسک مثلثی پایین (Lower Triangular Mask) محدود می‌شود و فقط کلمات قبلی را می‌بینند، مدل‌های رمزگذار مانند BERT دوسویه (Bidirectional) عمل می‌کنند و در تمام لایه‌ها کلمات قبل و بعد را هم‌زمان می‌بینند.</p>
+<h3 id="۳-۲-مدل-سازی-زبانی-ماسک-شده-mlm-masked-language-modeling" dir="auto">۳.۲. مدل‌سازی زبانی ماسک‌شده (MLM)<span class="h-en" dir="ltr">Masked Language Modeling</span></h3>
+<p dir="rtl" lang="fa">در پیش‌آموزش BERT، حدود ۱۵٪ از توکن‌های دادهٔ آموزشی به‌صورت تصادفی انتخاب می‌شوند:</p>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">سهم از توکن‌های انتخاب‌شده</th><th dir="rtl" lang="fa">اقدام روی توکن</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">۸۰٪</td><td dir="rtl" lang="fa">جایگزینی با توکن ویژهٔ <code>[MASK]</code></td></tr><tr><td dir="rtl" lang="fa">۱۰٪</td><td dir="rtl" lang="fa">جایگزینی با یک توکن تصادفی از واژگان</td></tr><tr><td dir="rtl" lang="fa">۱۰٪</td><td dir="rtl" lang="fa">بدون تغییر (حفظ توکن اصلی)</td></tr></tbody></table></div>
+<p dir="rtl" lang="fa">ترکیب ۸۰/۱۰/۱۰ مانع عدم تطابق میان پیش‌آموزش و فاین‌تیونینگ می‌شود؛ اگر مدل فقط <code>[MASK]</code> ببیند، در زمان استنتاج که هیچ توکن <code>[MASK]</code> وجود ندارد دچار افت می‌شود. ۱۰٪ جایگزینی تصادفی مدل را مجبور می‌کند به هیچ توکنی کورکورانه اعتماد نکند و ۱۰٪ بدون تغییر نیز بازنمایی توکن‌های واقعی را حفظ می‌کند.</p>
+<p dir="rtl" lang="fa">محاسبهٔ توجه برای تمام توکن‌ها انجام می‌شود، اما تابع زیان فقط روی <span class="math">m</span> توکن ماسک‌شده محاسبه می‌شود:</p>
+<div class="math-block" dir="ltr"><div class="math-row math-label">تابع هزینهٔ MLM — میانگین روی m توکن ماسک‌شده</div><div class="math-row"><span class="math">L<sub><span class="m-text">MLM</span></sub> = -<span class="frac"><span class="frac-n">1</span><span class="frac-d">m</span></span> <span class="m-op">∑</span><sub>i=1</sub><sup>m</sup> <span class="m-text">log</span> P(x<sub>i</sub> <span class="m-mid">|</span> <span class="m-text">context</span>)</span></div></div>
+<h3 id="۳-۳-پیش-بینی-جمله-بعدی-nsp-next-sentence-prediction" dir="auto">۳.۳. پیش‌بینی جملهٔ بعدی (NSP)<span class="h-en" dir="ltr">Next Sentence Prediction</span></h3>
+<p dir="rtl" lang="fa">برای یادگیری روابط بین‌جمله‌ای، دو جملهٔ <span class="math">S<sub>1</sub></span> و <span class="math">S<sub>2</sub></span> با توکن‌های ویژه به مدل داده می‌شوند:</p>
+<div class="math-block" dir="ltr"><div class="math-row math-label">قالب ورودی NSP</div><div class="math-row"><span class="math"><span class="m-text">Input</span> = [<span class="m-text">CLS</span>]<span class="m-thsp m-thsp2"></span> S<sub>1</sub><span class="m-thsp m-thsp2"></span> [<span class="m-text">SEP</span>]<span class="m-thsp m-thsp2"></span> S<sub>2</sub><span class="m-thsp m-thsp2"></span> [<span class="m-text">SEP</span>]</span></div></div>
+<p dir="rtl" lang="fa">امبدینگ ورودی ترکیب جمع سه امبدینگ است:</p>
+<ul dir="auto"><li dir="auto"><strong>Token Embedding:</strong> بردار خود توکن.</li><li dir="auto"><strong>Position Embedding:</strong> جایگاه توکن در توالی.</li><li dir="rtl" lang="fa"><strong>Segment Embedding:</strong> مشخص می‌کند توکن متعلق به جملهٔ اول است یا دوم.</li></ul>
+<div class="math-block" dir="ltr"><div class="math-row math-label">تابع زیان کل پیش‌آموزش BERT</div><div class="math-row"><span class="math">L<sub><span class="m-text">Total</span></sub> = L<sub><span class="m-text">MLM</span></sub> + L<sub><span class="m-text">NSP</span></sub></span></div></div>
+<h3 id="۳-۴-مدل-های-تک-زبانه-و-چندزبانه-monolingual-vs-multilingual-models" dir="auto">۳.۴. مدل‌های تک‌زبانه و چندزبانه<span class="h-en" dir="ltr">Monolingual vs. Multilingual Models</span></h3>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">مدل</th><th dir="rtl" lang="fa">نوع</th><th dir="rtl" lang="fa">پیکرهٔ آموزش</th></tr></thead><tbody><tr><td dir="ltr" lang="en">BERT</td><td dir="rtl" lang="fa">تک‌زبانه (انگلیسی)</td><td dir="rtl" lang="fa">BookCorpus با حدود ۳٫۳ میلیارد توکن</td></tr><tr><td dir="ltr" lang="en">XLM-RoBERTa</td><td dir="rtl" lang="fa">چندزبانه (بیش از ۱۰۰ زبان)</td><td dir="rtl" lang="fa">حدود ۳۰۰ میلیارد توکن از ۱۰۰ زبان</td></tr></tbody></table></div>
+<div class="callout callout--definition"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v18"/></svg></span><span>نفرین چندزبانگی (Curse of Multilinguality)</span><span class="co-label">Definition</span></div><div class="callout-body"><p dir="rtl" lang="fa">افزایش تعداد زبان‌ها بدون بزرگ‌کردن مدل، ظرفیت پارامترهای تخصیص‌یافته به هر زبان را کاهش می‌دهد و عملکرد مدل در زبان‌های فردی—به‌ویژه زبان‌های کم‌منبع مانند فارسی—افت می‌کند. اگر دادهٔ کافی وجود داشته باشد، مدل‌های تک‌زبانه (Monolingual) عملکرد بهتری از مدل‌های چندزبانه نشان می‌دهند.</p></div></div>
+<div class="callout callout--example"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"/></svg></span><span>FaBERT و ParsBERT</span><span class="co-label">Example</span></div><div class="callout-body"><p dir="rtl" lang="fa"><strong>FaBERT</strong> مدل تک‌زبانهٔ فارسی توسعه‌یافته در آزمایشگاه دکتر شمس‌فرد (دانشگاه شهید بهشتی) است و به نمرهٔ F1 ماکرو حدود ۸۴٪ در تسک استلزام متنی (FarsTail) دست یافته است. <strong>ParsBERT</strong> نیز نمونه‌ای دیگر از مدل‌های اختصاصی تک‌زبانه برای فارسی است.</p></div></div>
+<h2 id="۴-امبدینگ-های-بافتمند-و-رفع-ابهام-معنایی-wsd-contextual-embeddings-wsd" dir="rtl" lang="fa">۴. امبدینگ‌های بافتمند و رفع ابهام معنایی (WSD)<span class="h-en" dir="ltr">Contextual Embeddings &amp; WSD</span></h2>
+<h3 id="۴-۱-امبدینگ-ایستا-در-برابر-بافتمند-static-vs-contextual-embeddings" dir="auto">۴.۱. امبدینگ ایستا در برابر بافتمند<span class="h-en" dir="ltr">Static vs. Contextual Embeddings</span></h3>
+<p dir="rtl" lang="fa">در کلمات چندمعنایی (Polysemy) مانند «شیر» که معانی متعددی چون حیوان، شیر آب و شیر خوراکی دارد:</p>
+<ul dir="auto"><li dir="rtl" lang="fa"><strong>امبدینگ ایستا (Word2Vec):</strong> برای همهٔ معانی کلمهٔ «شیر» تنها یک بردار ثابت ذخیره می‌کند.</li><li dir="rtl" lang="fa"><strong>امبدینگ بافتمند (BERT):</strong> خروجی لایهٔ آخر ترانسفورمر برای «شیر» بر اساس کلمات مجاور و جایگاه آن در جمله محاسبه می‌شود؛ بنابراین بردار «شیر» در «شیر آب چکه می‌کند» با بردار آن در «شیر به گله حمله‌ور شد» متفاوت است و هر کدام به بردار معانی هم‌ردهٔ خود نزدیک می‌شود.</li></ul>
+<div class="callout callout--example"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"/></svg></span><span>دو بافت متفاوت برای یک واژه</span><span class="co-label">Example</span></div><div class="callout-body"><p dir="rtl" lang="fa">در «شیر جنگل دوید» و «شیر پاکتی را خوردم»، Word2Vec بردار یکسانی به «شیر» می‌دهد؛ اما BERT به‌کمک خودتوجهی و کلمات اطراف (جنگل/خوردم) دو بردار متفاوت می‌سازد.</p></div></div>
+<h3 id="۴-۲-الگوریتم-wsd-با-bert-و-پیکره-semcor-wsd-with-bert-semcor" dir="auto">۴.۲. الگوریتم WSD با BERT و پیکرهٔ SemCor<span class="h-en" dir="ltr">WSD with BERT &amp; SemCor</span></h3>
+<p dir="rtl" lang="fa">پیکرهٔ <strong>SemCor</strong> مجموعه‌ای از متن‌هاست که در آن معنی دقیق کلمات بر اساس مجموعه‌حس‌های وردنت (WordNet Synsets) برچسب‌زنی شده است.</p>
+<ol dir="auto"><li dir="rtl" lang="fa"><strong>مرحلهٔ آموزش (ساخت بردارهای حس):</strong> جملات برچسب‌خوردهٔ SemCor به BERT داده می‌شوند و بردارهای بافتمند کلمات هدف استخراج می‌گردند. سپس از بردارهای همهٔ نمونه‌های متعلق به یک حس خاص <span class="math">k</span> میانگین گرفته می‌شود تا بردار مرجع حس <span class="math">v<sub><span class="m-text">sense</span>(k)</sub></span> ساخته شود.</li><li dir="rtl" lang="fa"><strong>مرحلهٔ تست (تشخیص حس در جملهٔ جدید):</strong> جملهٔ جدید به BERT داده می‌شود و بردار بافتمند کلمهٔ هدف <span class="math">h<sub><span class="m-text">target</span></sub></span> استخراج می‌گردد. سپس شباهت کسینوسی <span class="math">h<sub><span class="m-text">target</span></sub></span> با تمام بردارهای حس مرجع محاسبه می‌شود و حسی که بیشترین شباهت را دارد انتخاب می‌شود.</li></ol>
+<div class="math-block" dir="ltr"><div class="math-row math-label">شباهت کسینوسیِ بردار هدف و بردار حس</div><div class="math-row"><span class="math">CosSim(h<sub><span class="m-text">target</span></sub>, v<sub><span class="m-text">sense</span>(k)</sub>) = <span class="frac"><span class="frac-n">h<sub><span class="m-text">target</span></sub> · v<sub><span class="m-text">sense</span>(k)</sub></span><span class="frac-d">|h<sub><span class="m-text">target</span></sub>|<span class="m-thsp"></span>|v<sub><span class="m-text">sense</span>(k)</sub>|</span></span></span></div></div>
+<h2 id="۵-معماری-های-فاین-تیونینگ-و-تسک-های-پایین-دستی-fine-tuning-architectures-downstream-tasks" dir="rtl" lang="fa">۵. معماری‌های فاین‌تیونینگ و تسک‌های پایین‌دستی<span class="h-en" dir="ltr">Fine-Tuning Architectures &amp; Downstream Tasks</span></h2>
+<p dir="rtl" lang="fa">برای استفاده از BERT پیش‌آموزش‌دیده در تسک‌های عملی، یک سر طبقه‌بندی (Classification Head) یعنی یک لایهٔ خطی به بالای شبکه اضافه می‌شود.</p>
+<h3 id="۵-۱-انواع-تسک-های-پایین-دستی-downstream-task-types" dir="rtl" lang="fa">۵.۱. انواع تسک‌های پایین‌دستی<span class="h-en" dir="ltr">Downstream Task Types</span></h3>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">نوع تسک</th><th dir="rtl" lang="fa">ساختار ورودی</th><th dir="rtl" lang="fa">خروجی مورد استفاده</th><th dir="rtl" lang="fa">ابعاد وزن سر طبقه‌بندی</th><th dir="rtl" lang="fa">مثال‌ها</th></tr></thead><tbody><tr><td dir="auto">طبقه‌بندی تک‌توالی (Single Sequence Classification)</td><td dir="ltr" lang="en"><code>[CLS]</code> Text <code>[SEP]</code></td><td dir="rtl" lang="fa">خروجی توکن <code>[CLS]</code> (نمایش چکیدهٔ متن)</td><td dir="auto"><span class="math">W ∈ <span class="m-text">R</span><sup>d × k</sup></span> با <span class="math">k</span> کلاس</td><td dir="rtl" lang="fa">تحلیل احساسات با <span class="math">k=3</span> (مثبت/منفی/خنثی)، رده‌بندی موضوعی</td></tr><tr><td dir="auto">طبقه‌بندی جفت‌توالی (Sequence Pair Classification)</td><td dir="ltr" lang="en"><code>[CLS]</code> <span class="math">S<sub>1</sub></span> <code>[SEP]</code> <span class="math">S<sub>2</sub></span> <code>[SEP]</code></td><td dir="rtl" lang="fa">خروجی توکن <code>[CLS]</code></td><td dir="ltr" lang="en"><span class="math">W ∈ <span class="m-text">R</span><sup>d × k</sup></span></td><td dir="rtl" lang="fa">استلزام متنی (NLI)، تشخیص بازنویسی (Paraphrase Detection)، تشابه معنایی دو جمله (STS)</td></tr><tr><td dir="auto">برچسب‌زنی دنباله (Sequence Labeling)</td><td dir="ltr" lang="en"><code>[CLS]</code> <span class="math">w<sub>1</sub><span class="m-thsp m-thsp2"></span> w<sub>2</sub> … w<sub>n</sub></span> <code>[SEP]</code></td><td dir="rtl" lang="fa">خروجی همهٔ توکن‌ها <span class="math">h<sub>1</sub>, h<sub>2</sub>, …, h<sub>n</sub></span></td><td dir="ltr" lang="en"><span class="math">W ∈ <span class="m-text">R</span><sup>d × (2C+1)</sup></span></td><td dir="rtl" lang="fa">بازشناسی موجودیت‌های نام‌دار (NER)، برچسب‌زنی ادوات سخن (POS Tagging)</td></tr></tbody></table></div>
+<h3 id="۵-۲-برچسب-زنی-دنباله-و-طرح-bio-sequence-labeling-bio" dir="auto">۵.۲. برچسب‌زنی دنباله و طرح BIO<span class="h-en" dir="ltr">Sequence Labeling &amp; BIO</span></h3>
+<p dir="rtl" lang="fa">در تسک NER با فرمت BIO، اگر <span class="math">C</span> نوع موجودیت داشته باشیم، تعداد کل برچسب‌ها برابر <span class="math">2C+1</span> است (برچسب‌های B و I برای هر کلاس به‌اضافهٔ برچسب O). برای مثال با ۵ نوع موجودیت PER، ORG، LOC، GPE و MISC، تعداد برچسب‌ها برابر ۱۱ است. ماتریس وزنی سر طبقه‌بندی به ابعاد <span class="math">W ∈ <span class="m-text">R</span><sup>d × 11</sup></span> روی خروجی هر توکن اعمال می‌شود و با Softmax برچسب آن کلمه تعیین می‌گردد.</p>
+<h3 id="۵-۳-مدل-های-نویززدایی-denoising-autoencoders" dir="auto">۵.۳. مدل‌های نویززدایی<span class="h-en" dir="ltr">Denoising Autoencoders</span></h3>
+<div class="callout callout--definition"><div class="callout-head"><span class="co-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 3v18"/></svg></span><span>خودرمزگذار نویززدایی (Denoising Autoencoder)</span><span class="co-label">Definition</span></div><div class="callout-body"><p dir="rtl" lang="fa">مدل‌های MLM نوعی مدل نویززدایی هستند: ابتدا به متن ورودی نویز (ماسک یا کلمهٔ تصادفی) افزوده می‌شود و شبکه یاد می‌گیرد نویز را حذف کرده و متن اصلی را بازسازی کند.</p></div></div>
+<h2 id="۶-پرسش-و-پاسخ-خودآزمایی-self-check-q-a" dir="rtl" lang="fa">۶. پرسش و پاسخ خودآزمایی<span class="h-en" dir="ltr">Self-Check Q&amp;A</span></h2>
+<div class="qa-list">
+<details class="qa"><summary><span>دلیل استفاده از ترکیب ۸۰٪ / ۱۰٪ / ۱۰٪ در الگوریتم MLM چیست؟</span></summary><div class="qa-a" dir="rtl" lang="fa">۸۰٪ جایگزینی با [MASK] برای یادگیری بازنمایی، ۱۰٪ جایگزینی با کلمهٔ تصادفی برای جلوگیری از عدم تطابق ورودی میان پیش‌آموزش و فاین‌تیونینگ، و ۱۰٪ دست‌نخورده ماندن برای حفظ بازنمایی کلمهٔ واقعی است.</div></details>
+<details class="qa"><summary><span>در تسک NER، تصمیم‌گیری مدل روی کدام توکن انجام می‌شود؟</span></summary><div class="qa-a" dir="rtl" lang="fa">برخلاف طبقه‌بندی متن که روی [CLS] تصمیم‌گیری می‌کند، در NER تصمیم‌گیری به ازای تک‌تک توکن‌های ورودی <span class="math">h<sub>i</sub></span> انجام می‌شود تا برچسب هر کلمه (مانند B-PER یا O) مشخص گردد.</div></details>
+<details class="qa"><summary><span>الگوریتم WSD پایه مبتنی بر BERT چگونه حس صحیح یک کلمه را انتخاب می‌کند؟</span></summary><div class="qa-a" dir="rtl" lang="fa">با استخراج بردار بافتمند کلمهٔ جدید و محاسبهٔ شباهت کسینوسی آن با بردارهای حس مرجع ساخته‌شده از SemCor؛ حسی که بیشترین شباهت را دارد انتخاب می‌شود.</div></details>
+</div>
+<h2 id="۷-واژه-نامه-glossary" dir="rtl" lang="fa">۷. واژه‌نامه<span class="h-en" dir="ltr">Glossary</span></h2>
+<div class="table-scroll"><table dir="rtl" lang="fa"><thead><tr><th dir="rtl" lang="fa">فارسی</th><th dir="ltr" lang="en">English</th><th dir="rtl" lang="fa">توضیح کوتاه</th></tr></thead><tbody><tr><td dir="rtl" lang="fa">رده‌بندی مسطح</td><td dir="ltr" lang="en">Flat Classification</td><td dir="rtl" lang="fa">طبقه‌بندی مستقیم داده‌ها در یک لایه با تمام کلاس‌های نهایی</td></tr><tr><td dir="rtl" lang="fa">رده‌بندی سلسله‌مراتبی</td><td dir="ltr" lang="en">Hierarchical Classification</td><td dir="rtl" lang="fa">طبقه‌بندی چندمرحله‌ای از کلاسیفایرهای کلی به جزئی</td></tr><tr><td dir="rtl" lang="fa">نفرین چندزبانگی</td><td dir="ltr" lang="en">Curse of Multilinguality</td><td dir="rtl" lang="fa">افت عملکرد مدل چندزبانه در یک زبان خاص به دلیل تقسیم ظرفیت پارامترها</td></tr><tr><td dir="rtl" lang="fa">امبدینگ بافتمند</td><td dir="ltr" lang="en">Contextual Embedding</td><td dir="rtl" lang="fa">بردار کلمه که بر اساس بافت و کلمات مجاور آن در جمله تغییر می‌کند</td></tr><tr><td dir="rtl" lang="fa">رفع ابهام معنایی</td><td dir="ltr" lang="en">Word Sense Disambiguation (WSD)</td><td dir="rtl" lang="fa">تشخیص معنی صحیح یک کلمهٔ چندمعنایی در بافت جمله</td></tr><tr><td dir="rtl" lang="fa">سر طبقه‌بندی</td><td dir="ltr" lang="en">Classification Head</td><td dir="rtl" lang="fa">لایهٔ خطی افزوده‌شده به بالای ترانسفورمر برای فاین‌تیونینگ در تسک مشخص</td></tr><tr><td dir="rtl" lang="fa">خودرمزگذار نویززدایی</td><td dir="ltr" lang="en">Denoising Autoencoder</td><td dir="rtl" lang="fa">شبکه‌ای که نویز افزوده‌شده به ورودی (ماسک) را حذف و متن اصلی را بازسازی می‌کند</td></tr><tr><td dir="rtl" lang="fa">مدل‌سازی زبانی ماسک‌شده</td><td dir="ltr" lang="en">Masked Language Modeling (MLM)</td><td dir="rtl" lang="fa">پیش‌آموزش با پوشاندن تصادفی کلمات و حدس زدن آن‌ها از بافت دوسویه</td></tr><tr><td dir="rtl" lang="fa">پیش‌بینی جملهٔ بعدی</td><td dir="ltr" lang="en">Next Sentence Prediction (NSP)</td><td dir="rtl" lang="fa">وظیفهٔ کمکی BERT برای تشخیص توالی جمله‌های مرتبط</td></tr><tr><td dir="ltr" lang="en">SemCor</td><td dir="ltr" lang="en">SemCor</td><td dir="rtl" lang="fa">پیکره‌ای از متن‌ها با برچسب معنی کلمات بر اساس حس‌های WordNet</td></tr></tbody></table></div>
+      </div>
+
+      <div class="session-foot-note">
+        این صفحه یادداشت مطالعاتی دانشجویان بر اساس جلسهٔ کلاس است و جایگزین اعلام‌های رسمی استاد نیست.
+        منبع اصلی درس: <span dir="ltr">Jurafsky &amp; Martin, Speech and Language Processing (3rd ed. draft)</span>.
+        برای اصلاح یا تکمیل یادداشت‌ها، از طریق مخزن گیت‌هاب اقدام کنید.
+      </div>
+
+      <nav class="session-nav" aria-label="ناوبری جلسات">
+        <a class="prev" href="session-13.html"><span class="sn-label">جلسهٔ قبل</span><span class="sn-title">جلسه ۱۳ — معماری‌های ترانسفورمر، BERT و پس‌آموزش</span></a>
+        
+      </nav>
+    </article>
+
+    <aside class="toc" data-toc aria-label="فهرست مطالب">
+      <div class="toc-title">در این صفحه</div>
+      <ol><li><a href="#۱-اطلاعیه-های-آموزشی-ارزیابی-و-پروژه-course-announcements-assessment-project">۱. اطلاعیه‌های آموزشی، ارزیابی و پروژه</a></li>
+<li class="toc-sub"><a href="#۱-۱-ارزیابی-آزمون-ها-و-سیاست-هوش-مصنوعی-assessment-exams-ai-policy">۱.۱. ارزیابی، آزمون‌ها و سیاست هوش مصنوعی</a></li>
+<li class="toc-sub"><a href="#۱-۲-پروژه-رده-بندی-و-بازیابی-متن-text-classification-retrieval-project">۱.۲. پروژهٔ رده‌بندی و بازیابی متن</a></li>
+<li><a href="#۲-تحلیل-آزمونک-word2vec-و-perplexity-quiz-review-word2vec-perplexity">۲. تحلیل آزمونک Word2Vec و Perplexity</a></li>
+<li class="toc-sub"><a href="#۲-۱-گزاره-های-درست-و-نادرست-true-false-statements">۲.۱. گزاره‌های درست و نادرست</a></li>
+<li class="toc-sub"><a href="#۲-۲-مفهوم-پرپلکسیتی-perplexity-worked-example">۲.۲. مفهوم پرپلکسیتی</a></li>
+<li><a href="#۳-تعمیق-bert-توجه-دوسویه-mlm-و-nsp-deep-dive-into-bert">۳. تعمیق BERT: توجه دوسویه، MLM و NSP</a></li>
+<li class="toc-sub"><a href="#۳-۱-توجه-دوسویه-در-برابر-عل-ی-bidirectional-vs-causal-attention">۳.۱. توجه دوسویه در برابر علّی</a></li>
+<li class="toc-sub"><a href="#۳-۲-مدل-سازی-زبانی-ماسک-شده-mlm-masked-language-modeling">۳.۲. مدل‌سازی زبانی ماسک‌شده (MLM)</a></li>
+<li class="toc-sub"><a href="#۳-۳-پیش-بینی-جمله-بعدی-nsp-next-sentence-prediction">۳.۳. پیش‌بینی جملهٔ بعدی (NSP)</a></li>
+<li class="toc-sub"><a href="#۳-۴-مدل-های-تک-زبانه-و-چندزبانه-monolingual-vs-multilingual-models">۳.۴. مدل‌های تک‌زبانه و چندزبانه</a></li>
+<li><a href="#۴-امبدینگ-های-بافتمند-و-رفع-ابهام-معنایی-wsd-contextual-embeddings-wsd">۴. امبدینگ‌های بافتمند و رفع ابهام معنایی (WSD)</a></li>
+<li class="toc-sub"><a href="#۴-۱-امبدینگ-ایستا-در-برابر-بافتمند-static-vs-contextual-embeddings">۴.۱. امبدینگ ایستا در برابر بافتمند</a></li>
+<li class="toc-sub"><a href="#۴-۲-الگوریتم-wsd-با-bert-و-پیکره-semcor-wsd-with-bert-semcor">۴.۲. الگوریتم WSD با BERT و پیکرهٔ SemCor</a></li>
+<li><a href="#۵-معماری-های-فاین-تیونینگ-و-تسک-های-پایین-دستی-fine-tuning-architectures-downstream-tasks">۵. معماری‌های فاین‌تیونینگ و تسک‌های پایین‌دستی</a></li>
+<li class="toc-sub"><a href="#۵-۱-انواع-تسک-های-پایین-دستی-downstream-task-types">۵.۱. انواع تسک‌های پایین‌دستی</a></li>
+<li class="toc-sub"><a href="#۵-۲-برچسب-زنی-دنباله-و-طرح-bio-sequence-labeling-bio">۵.۲. برچسب‌زنی دنباله و طرح BIO</a></li>
+<li class="toc-sub"><a href="#۵-۳-مدل-های-نویززدایی-denoising-autoencoders">۵.۳. مدل‌های نویززدایی</a></li>
+<li><a href="#۶-پرسش-و-پاسخ-خودآزمایی-self-check-q-a">۶. پرسش و پاسخ خودآزمایی</a></li>
+<li><a href="#۷-واژه-نامه-glossary">۷. واژه‌نامه</a></li></ol>
+    </aside>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-brand" style="margin-bottom:14px">
+      <span class="brand-logo" aria-hidden="true"><img src="../assets/img/sbu-logo.svg" alt=""></span>
+      <span><strong>پردازش زبان‌های طبیعی</strong><span>NLP · SBU</span></span>
+    </div>
+    <div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0">
+      <span>© <span data-year>2026</span> — پردازش زبان‌های طبیعی · دانشگاه شهید بهشتی</span>
+      <span class="mono">NLP · SBU</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>
